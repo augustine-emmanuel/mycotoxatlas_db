@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search — MycotoxAtlas</title>
+  <meta name="description" content="Search MycotoxAtlas studies and occurrences with autocomplete, filters, and shareable links.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+
+  <main id="main" class="search-page">
+    <section class="surface-card hero-band">
+      <div class="hero-kicker">Discovery</div>
+      <h1 class="hero-title">Search mycotoxin occurrence data</h1>
+      <p class="hero-copy">
+        Explore approved studies and occurrence records with instant suggestions, shareable filters, and accession lookup.
+      </p>
+
+      <div class="search-panel">
+        <form id="search-form" class="search-box">
+          <div class="search-input-row">
+            <input id="search-input" class="search-input" type="search" name="q" placeholder="Search studies, toxins, commodities, or accession numbers" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Search</button>
+          </div>
+          <div id="accession-hint" class="search-hint">Search supports studies and occurrences</div>
+          <div id="suggestions" class="suggestions" hidden></div>
+        </form>
+        <div class="filter-grid">
+          <select id="filter-country" class="field-select">
+            <option value="">All countries</option>
+          </select>
+          <select id="filter-mycotoxin" class="field-select">
+            <option value="">All mycotoxins</option>
+          </select>
+          <select id="filter-commodity" class="field-select">
+            <option value="">All commodities</option>
+          </select>
+          <input id="filter-year-from" class="field-select" type="number" min="1900" max="2100" placeholder="Year from">
+          <input id="filter-year-to" class="field-select" type="number" min="1900" max="2100" placeholder="Year to">
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('search-form').requestSubmit()">Apply</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-wrap" class="surface-card">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Results</span>
+          <h2 class="card-title panel-title">Explore approved records</h2>
+        </div>
+        <a class="panel-link" href="/api-docs.html">API docs →</a>
+      </div>
+      <div class="result-tabs" role="tablist" aria-label="Search buckets">
+        <button id="tab-studies" class="result-tab active" type="button">Studies <span id="studies-total">0</span></button>
+        <button id="tab-occurrences" class="result-tab" type="button">Occurrences <span id="occurrences-total">0</span></button>
+      </div>
+      <div class="results-meta">
+        <span id="results-meta">No search run yet</span>
+        <span id="search-loading" hidden>Searching…</span>
+      </div>
+      <div id="results-body" class="results-grid" aria-live="polite"></div>
+      <div class="pagination-bar">
+        <button id="page-prev" class="btn btn-ghost btn-sm" type="button">Previous</button>
+        <div id="pager-info" class="search-hint">No results</div>
+        <button id="page-next" class="btn btn-ghost btn-sm" type="button">Next</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="public-footer"></div>
+
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="public-nav.js"></script>
+  <script src="js/search.js"></script>
+</body>
+</html>

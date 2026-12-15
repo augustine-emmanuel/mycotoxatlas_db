@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MycoToxAtlas — Submit Data</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MycoToxAtlas">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <meta name="theme-color" content="#0c1d10">
+  <script src="js/theme-init.js"></script>
+  <style>
+
+    /* ════════════════════════════════════════════════
+       WIZARD PROGRESS BAR
+    ════════════════════════════════════════════════ */
+    .wizard-progress-bar-wrap {
+      width: 100%; height: 4px;
+      background: var(--surface3);
+      border-radius: 2px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .wizard-progress-bar-fill {
+      height: 100%;
+      background: var(--lime);
+      border-radius: 2px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ════════════════════════════════════════════════
+       INLINE FIELD ERRORS
+    ════════════════════════════════════════════════ */
+    .field-error-msg {
+      display: flex; align-items: center; gap: 5px;
+      color: #e85d5d; font-size: .71rem;
+      margin-top: 3px; font-weight: 600;
+      animation: fadeInDown .15s ease;
+    }
+    @keyframes fadeInDown {
+      from { opacity:0; transform:translateY(-4px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .submit-form .form-group input.field-error,
+    .submit-form .form-group select.field-error,
+    .submit-form .form-group textarea.field-error {
+      border-color: #e85d5d !important;
+      box-shadow: 0 0 0 2px rgba(232,93,93,.15) !important;
+    }
+    @keyframes shake {
+      0%,100% { transform:translateX(0); }
+      20%,60%  { transform:translateX(-4px); }
+      40%,80%  { transform:translateX(4px); }
+    }
+    .btn-shake { animation: shake .35s ease; }
+
+    /* ════════════════════════════════════════════════
+       BLOCK ERROR DOT
+    ════════════════════════════════════════════════ */
+    .block-error-dot {
+      width:8px; height:8px; background:#e85d5d;
+      border-radius:50%; flex-shrink:0; display:none;
+    }
+    .block-error-dot.visible { display:inline-block; }
+
+    /* ════════════════════════════════════════════════
+       BLOCK CHROME
+    ════════════════════════════════════════════════ */
+    .block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .block-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      cursor: pointer; user-select: none;
+    }
+    .block-header:hover { background: var(--surface2); }
+    .block-title {
+      display: flex; align-items: center; gap: 7px;
+      font-size: .82rem; font-weight: 700; color: var(--text);
+    }
+    .block-title svg { color: var(--lime); opacity: .85; }
+    .block-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-copy-block {
+      font-size: .69rem; font-weight: 600;
+      background: var(--lime-glow); color: var(--lime);
+      border: 1px solid rgba(126,200,80,.25);
+      border-radius: 5px; padding: 2px 8px;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .btn-copy-block:hover  { background: rgba(126,200,80,.2); }
+    .btn-copy-block:disabled { opacity: .35; cursor: not-allowed; }
+    .block-chevron { transition: transform .2s ease; color: var(--text-dim); }
+    .block.collapsed .block-chevron { transform: rotate(-90deg); }
+    .block-body { padding: 10px 12px; border-top: 1px solid var(--border); }
+    .block.collapsed .block-body { display: none; }
+
+    /* ════════════════════════════════════════════════
+       FORM LAYOUT FOUNDATION
+       Every .form-group uses label-beside-field.
+       Label has a fixed max-width; wraps if needed.
+    ════════════════════════════════════════════════ */
+    .submit-form .form-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    /* Label: fixed width, wraps at word boundary */
+    .submit-form .form-group > label,
+    .submit-form .form-group > .fg-label {
+      width: 90px;
+      min-width: 90px;
+      max-width: 90px;
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-top: 7px;
+      line-height: 1.3;
+      flex-shrink: 0;
+      word-break: break-word;
+    }
+    /* field-wrap fills remaining space */
+    .submit-form .form-group .field-wrap {
+      flex: 1; min-width: 0;
+    }
+    .submit-form .form-group input,
+    .submit-form .form-group select,
+    .submit-form .form-group textarea {
+      font-size: .8rem;
+      padding: 5px 8px;
+      height: 30px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .submit-form .form-group textarea {
+      height: auto; min-height: 48px;
+    }
+    .form-help {
+      font-size: .7rem; color: var(--text-dim);
+      margin-top: 2px; line-height: 1.4;
+    }
+
+    /* ════════════════════════════════════════════════
+       3:2 CANVAS SPLIT  (Step 1 only)
+       .split-60 = 60%  .split-40 = 40%
+       wraps to full-width on narrow screens
+    ════════════════════════════════════════════════ */
+    .canvas-split {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .split-60 { flex: 3; min-width: 0; }
+    .split-40 { flex: 2; min-width: 0; }
+    @media (max-width: 640px) {
+      .canvas-split { flex-direction: column; }
+      .split-60, .split-40 { flex: none; width: 100%; }
+    }
+
+    /* ════════════════════════════════════════════════
+       STEP 2 — EQUAL-QUARTER GRID
+       .grid-4  = 4 equal cols  (env, toxin stats, etc.)
+       .grid-2  = 2 equal cols  (location, commodity)
+       Responsive: grid-4 → 2-col on medium, 1-col on small
+    ════════════════════════════════════════════════ */
+    .grid-4, .grid-2 {
+      display: grid;
+      gap: 8px;
+      align-items: start;
+    }
+    .grid-4 { grid-template-columns: repeat(4,1fr); }
+    .grid-2 { grid-template-columns: repeat(2,1fr); }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-2 { grid-template-columns: 1fr; }
+    }
+    /* Inside grid cells, shorten label width */
+    .grid-4 .form-group > label,
+    .grid-4 .form-group > .fg-label {
+      width: 72px; min-width: 72px; max-width: 72px;
+      font-size: .73rem;
+    }
+
+    /* ════════════════════════════════════════════════
+       RESULT TYPE — RADIO TICKS (small circles)
+    ════════════════════════════════════════════════ */
+    .result-type-radios {
+      display: flex; gap: 18px; align-items: center;
+      padding: 6px 0;
+    }
+    .rt-radio {
+      display: flex; align-items: center; gap: 6px;
+      cursor: pointer; user-select: none;
+    }
+    /* Hide native radio, draw custom small circle */
+    .rt-radio input[type="radio"] { display: none; }
+    .rt-circle {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      flex-shrink: 0;
+      transition: border-color .15s, background .15s;
+      position: relative;
+    }
+    .rt-radio input:checked ~ .rt-circle {
+      border-color: var(--lime);
+      background: var(--lime-glow);
+    }
+    .rt-radio input:checked ~ .rt-circle::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    .rt-radio-label {
+      font-size: .78rem; font-weight: 600; color: var(--text-muted);
+    }
+    .rt-radio input:checked ~ .rt-circle + .rt-radio-label,
+    .rt-radio input:checked ~ .rt-radio-label {
+      color: var(--text);
+    }
+    /* The label element wraps all three children */
+    .rt-radio { /* already flex */ }
+
+    /* ════════════════════════════════════════════════
+       ACCREDITED / CRM INLINE EXPAND
+       Row 3 of analysis block:
+       [○ Accredited  [body input]  60%] [○ CRM [name input] 40%]
+    ════════════════════════════════════════════════ */
+    .inline-check-row {
+      display: flex; align-items: center;
+      gap: 6px; flex-wrap: nowrap;
+    }
+    .inline-check-row input[type="checkbox"] {
+      width: 14px; height: 14px;
+      flex-shrink: 0; margin: 0;
+      accent-color: var(--lime);
+    }
+    .inline-check-row .ic-label {
+      font-size: .76rem; font-weight: 600;
+      color: var(--text-muted); white-space: nowrap;
+      cursor: pointer;
+    }
+    .inline-check-row .ic-expand {
+      flex: 1; min-width: 0;
+      display: none;
+    }
+    .inline-check-row .ic-expand.visible {
+      display: flex; align-items: center;
+    }
+    .inline-check-row .ic-expand input {
+      height: 28px; font-size: .78rem; padding: 4px 7px;
+      width: 100%; box-sizing: border-box;
+    }
+
+    /* ════════════════════════════════════════════════
+       TOOLTIP (?) — sentence case inside
+    ════════════════════════════════════════════════ */
+    .field-tip {
+      display: inline-flex; align-items: center;
+      justify-content: center;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: var(--surface3); color: var(--text-dim);
+      font-size: .62rem; font-weight: 700;
+      cursor: help; position: relative;
+      vertical-align: middle; margin-left: 2px;
+      flex-shrink: 0;
+    }
+    .field-tip:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: 50%; left: calc(100% + 6px);
+      transform: translateY(-50%);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 5px; padding: 5px 9px;
+      font-size: .71rem; font-weight: 400; color: var(--text);
+      white-space: pre-wrap; width: 210px; line-height: 1.4;
+      z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+      pointer-events: none;
+    }
+
+    /* ════════════════════════════════════════════════
+       NOTE BOX
+    ════════════════════════════════════════════════ */
+    .note-box {
+      background: rgba(126,200,80,.06);
+      border: 1px solid rgba(126,200,80,.2);
+      border-left: 3px solid var(--lime);
+      border-radius: 0 8px 8px 0;
+      padding: 7px 10px; margin-bottom: 9px;
+      font-size: .74rem; color: var(--text-muted); line-height: 1.5;
+    }
+    .note-box strong { color: var(--text); }
+
+    /* ════════════════════════════════════════════════
+       TOXIN ROWS
+    ════════════════════════════════════════════════ */
+    .toxin-row {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 9px 11px; margin-bottom: 8px;
+    }
+    .toxin-row-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+    }
+    .toxin-row-title { flex:1; font-size:.82rem; font-weight:700; color:var(--text); }
+    .btn-remove-toxin {
+      background:transparent; border:none; color:var(--text-dim);
+      cursor:pointer; font-size:.9rem; padding:2px 4px;
+    }
+    .btn-remove-toxin:hover { color:#e05050; }
+
+    /* ════════════════════════════════════════════════
+       SAMPLE PROGRESS (step 2)
+    ════════════════════════════════════════════════ */
+    .sample-progress {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:9px 13px;
+      display:flex; align-items:center; gap:11px; margin-bottom:12px;
+    }
+    .sample-progress-label { font-size:.78rem; font-weight:700; color:var(--text); white-space:nowrap; }
+    .sample-progress-track { flex:1; height:4px; background:var(--surface3); border-radius:3px; overflow:hidden; min-width:50px; }
+    .sample-progress-fill  { height:100%; background:var(--lime); border-radius:3px; transition:width .4s ease; }
+    .sample-progress-dots  { display:flex; gap:4px; flex-wrap:wrap; }
+    .sample-dot {
+      width:20px; height:20px; border-radius:50%;
+      background:var(--surface3); border:2px solid var(--border);
+      font-size:.63rem; font-weight:700; color:var(--text-dim);
+      display:flex; align-items:center; justify-content:center; cursor:pointer;
+    }
+    .sample-dot.saved   { background:var(--lime); border-color:var(--lime); color:#071009; }
+    .sample-dot.current { border-color:var(--lime); color:var(--lime); background:var(--lime-glow); }
+
+    /* ════════════════════════════════════════════════
+       SAVED SAMPLE CARDS
+    ════════════════════════════════════════════════ */
+    .saved-sample-card {
+      background:var(--surface); border:1px solid var(--lime);
+      border-radius:7px; padding:8px 12px; margin-bottom:6px;
+      display:flex; align-items:center; gap:9px; font-size:.78rem;
+    }
+    .saved-sample-info  { flex:1; min-width:0; }
+    .saved-sample-title { font-weight:700; color:var(--text); }
+    .saved-sample-meta  { color:var(--text-muted); font-size:.72rem; }
+
+    /* ════════════════════════════════════════════════
+       SUBMIT LOCK BANNER
+    ════════════════════════════════════════════════ */
+    .submit-lock-banner {
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:8px; padding:10px 14px; font-size:.79rem;
+      color:var(--text-muted); display:flex; align-items:center;
+      gap:10px; margin-top:10px;
+    }
+    .submit-lock-banner.unlocked {
+      background:var(--lime-glow); border-color:rgba(126,200,80,.35); color:var(--text);
+    }
+
+    /* ════════════════════════════════════════════════
+       AUTO-SAVE STAMP
+    ════════════════════════════════════════════════ */
+    .autosave-stamp {
+      font-size:.68rem; color:var(--text-dim);
+      margin-left:auto; white-space:nowrap; transition:opacity .3s;
+    }
+    .autosave-stamp.fresh { color:var(--lime); }
+
+    /* ════════════════════════════════════════════════
+       STICKY ACTION BAR
+    ════════════════════════════════════════════════ */
+    .sticky-action-bar {
+      position:sticky; bottom:0; z-index:40;
+      background:var(--surface); border-top:1px solid var(--border);
+      padding:9px 14px; display:flex; align-items:center;
+      gap:9px; flex-wrap:wrap;
+      box-shadow:0 -4px 16px rgba(0,0,0,.18);
+      margin-top:12px;
+    }
+
+    /* ════════════════════════════════════════════════
+       PAGE HEADER
+    ════════════════════════════════════════════════ */
+    .page-header  { margin-bottom:11px; }
+    .page-title   { font-size:1.1rem; margin-bottom:2px; }
+    .page-subtitle{ font-size:.77rem; }
+
+    /* ════════════════════════════════════════════════
+       RESULT TYPE DISPLAY (step 2 results block)
+    ════════════════════════════════════════════════ */
+    .result-type-selector {
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:7px; padding:8px 12px; margin-bottom:10px;
+    }
+    .result-type-label {
+      font-size:.72rem; font-weight:700; color:var(--text-dim);
+      text-transform:uppercase; letter-spacing:.06em; margin-bottom:5px;
+    }
+
+    /* req star */
+    .req { color:#e85d5d; font-size:.8em; }
+  </style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden>
+  <span id="offline-msg">You are offline. Changes will sync when connection is restored.</span>
+  <span id="queue-count" style="margin-left:auto;background:rgba(126,200,80,.15);border:1px solid rgba(126,200,80,.3);padding:2px 10px;border-radius:20px;font-size:.78rem;"></span>
+</div>
+
+<div class="app-layout">
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html">
+      <img src="logo.svg" width="30" height="30" alt="MycoToxAtlas" style="display:block;flex-shrink:0;">
+      <span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span>
+    </a>
+    <nav class="topbar-nav">
+      <a class="topbar-nav-link" href="index.html">Home</a>
+      <a class="topbar-nav-link" href="dashboard.html">Dashboard</a>
+      <a class="topbar-nav-link active" href="submit.html">Submit Data</a>
+      <a class="topbar-nav-link" href="map.html">Regulations</a>
+      <a class="topbar-nav-link" href="explore.html">Explore</a>
+      <a class="topbar-nav-link" href="about.html">About</a>
+      <a class="topbar-nav-link" href="contact.html">Contact</a>
+    </nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+
+  <nav class="sidebar" id="app-nav"></nav>
+
+  <main class="main" id="main">
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h1 class="page-title">Submit Data</h1>
+          <p class="page-subtitle">2-step wizard — declare your study, then enter samples</p>
+        </div>
+        <span id="autosave-stamp" class="autosave-stamp" style="display:none;"></span>
+        <div id="study-saved-badge" style="margin-left:auto;"></div>
+      </div>
+      <div class="wizard-progress-bar-wrap" title="Step 1: Study & Analysis → Step 2: Samples & Results">
+        <div class="wizard-progress-bar-fill" id="wizard-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         STEP 1
+    ══════════════════════════════════════════ -->
+    <div id="panel-1" class="submit-form">
+
+      <!-- ── Study Information ── -->
+      <div class="block" id="block-study">
+        <div class="block-header" onclick="toggleBlock('block-study')">
+          <div class="block-title">
+            <span class="block-error-dot" id="err-dot-study"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            Study Information
+          </div>
+          <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+        </div>
+        <div class="block-body">
+          <!-- Study Title: full width -->
+          <div class="form-group" id="fg-s1-title">
+            <label>Study Title <span class="req">*</span></label>
+            <div class="field-wrap">
+              <input type="text" id="s1-title" placeholder="Full title of the study or report">
+            </div>
+          </div>
+
+          <!-- 3:2 split -->
+          <div class="canvas-split">
+            <!-- LEFT 60% -->
+            <div class="split-60">
+              <div class="form-group" id="fg-s1-source-type">
+                <label>Source <span class="req">*</span></label>
+                <div class="field-wrap">
+                  <select id="s1-source-type">
+                    <option value="">— select —</option>
+                    <option value="peer_reviewed">Peer-reviewed journal</option>
+                    <option value="grey_literature">Grey literature / report</option>
+                    <option value="thesis">MSc / PhD thesis</option>
+                    <option value="conference">Conference proceedings</option>
+                    <option value="direct_submission">Direct submission (unpublished)</option>
+                    <option value="government_report">Government / authority report</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Journal / Publisher</label>
+                <div class="field-wrap">
+                  <input type="text" id="s1-journal" placeholder="e.g. Food Control">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>DOI <span class="field-tip" data-tip="Digital object identifier. Format: 10.XXXX/... e.g. 10.1016/j.foodcont.2023.01.001">?</span></label>
+                <div class="field-wrap">
+                  <input type="text" id="s1-doi" placeholder="10.1016/j.foodcont.2023.01.001">
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT 40% -->
+            <div class="split-40">
+              <div class="form-group">
+                <label>Year</label>
+                <div class="field-wrap">
+                  <input type="number" id="s1-year" min="1950" max="2025" placeholder="e.g. 2023">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Authors <span class="field-tip" data-tip="One author per line, e.g.&#10;Adeyemi O&#10;Smith J">?</span></label>
+                <div class="field-wrap">
+                  <textarea id="s1-authors" placeholder="Adeyemi O&#10;Smith J&#10;Ngozi A" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+          </div><!-- /canvas-split -->
+        </div>
+      </div>
+
+      <!-- ── Sample Count & Result Type ── -->
+      <div class="block" id="block-embargo">
+        <div class="block-header" onclick="toggleBlock('block-embargo')">
+          <div class="block-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            Embargo
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-dim);">Optional</span>
+          </div>
+          <div class="block-actions">
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body" style="display:none;">
+          <div class="result-type-radios" style="margin-bottom:10px;flex-wrap:wrap;">
+            <label class="rt-radio">
+              <input type="radio" name="embargo-toggle" value="off" checked onchange="toggleEmbargoFields()">
+              <span class="rt-circle"></span>
+              <span class="rt-radio-label">No embargo - make this study publicly available immediately.</span>
+            </label>
+            <label class="rt-radio">
+              <input type="radio" name="embargo-toggle" value="on" onchange="toggleEmbargoFields()">
+              <span class="rt-circle"></span>
+              <span class="rt-radio-label">Apply an embargo period.</span>
+            </label>
+          </div>
+          <div id="embargo-fields" style="display:none;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Embargo end date <span class="req">*</span></label>
+                <div class="field-wrap"><input type="date" id="embargo-until"></div>
+              </div>
+              <div class="form-group">
+                <label>Embargo reason</label>
+                <div class="field-wrap"><textarea id="embargo-reason" rows="2" placeholder="Optional explanation for the embargo"></textarea></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block" id="block-count">
+        <div class="block-header" onclick="toggleBlock('block-count')">
+          <div class="block-title">
+            <span class="block-error-dot" id="err-dot-count"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            Sample Count &amp; Result Type
+          </div>
+          <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+        </div>
+        <div class="block-body">
+          <!-- Result type: radio ticks -->
+          <div class="form-group" id="fg-s1-result-type" style="align-items:center;">
+            <label>Result Type <span class="req">*</span></label>
+            <div class="field-wrap">
+              <div class="result-type-radios">
+                <label class="rt-radio">
+                  <input type="radio" name="s1-result-type" id="rt-individual" value="individual" onchange="updateResultTypeMode()">
+                  <span class="rt-circle"></span>
+                  <span class="rt-radio-label">Individual</span>
+                </label>
+                <label class="rt-radio">
+                  <input type="radio" name="s1-result-type" id="rt-aggregated" value="aggregated" onchange="updateResultTypeMode()">
+                  <span class="rt-circle"></span>
+                  <span class="rt-radio-label">Aggregated</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Individual mode -->
+          <div id="individual-count-wrap" style="display:none;">
+            <div class="note-box"><strong>Individual mode:</strong> enter one record per physical sample in Step 2. Submission unlocks when all samples are saved.</div>
+            <div class="form-group" id="fg-s1-sample-count">
+              <label>Total Samples <span class="req">*</span></label>
+              <div class="field-wrap">
+                <input type="number" id="s1-sample-count" min="1" max="500" placeholder="e.g. 120" oninput="updateCountPreview()">
+                <p class="form-help">Each sample = one physical specimen.</p>
+              </div>
+            </div>
+            <div id="count-preview" style="display:none;" class="note-box">
+              You will enter <strong id="count-num">0</strong> sample record(s) in Step 2.
+            </div>
+          </div>
+
+          <!-- Aggregated mode -->
+          <div id="aggregated-summary-wrap" style="display:none;">
+            <div class="note-box"><strong>Aggregated mode:</strong> the paper reported only group-level statistics. Enter the study-wide summary once in Step 2.</div>
+            <div class="form-group" id="fg-s1-sample-count-agg">
+              <label>Total Samples <span class="req">*</span> <span class="field-tip" data-tip="Number of physical samples that underpinned the reported statistics. Used for metadata only.">?</span></label>
+              <div class="field-wrap">
+                <input type="number" id="s1-sample-count-agg" min="1" placeholder="e.g. 120">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Default Analysis Settings ── -->
+      <div class="block" id="block-def-analysis">
+        <div class="block-header" onclick="toggleBlock('block-def-analysis')">
+          <div class="block-title">
+            <span class="block-error-dot" id="err-dot-analysis"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18"/></svg>
+            Default Analysis Settings
+          </div>
+          <div class="block-actions">
+            <span style="font-size:.7rem;color:var(--text-dim);">Applied to all samples unless overridden</span>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body">
+
+          <!-- Row 1: Lab Name (60%)  |  Lab Country (40%) -->
+          <div class="canvas-split" style="margin-bottom:6px;">
+            <div class="split-60">
+              <div class="form-group">
+                <label>Lab Name</label>
+                <div class="field-wrap">
+                  <input type="text" id="def-lab" placeholder="e.g. NAFDAC National Laboratory">
+                </div>
+              </div>
+            </div>
+            <div class="split-40">
+              <div class="form-group">
+                <label>Lab Country</label>
+                <div class="field-wrap">
+                  <select id="def-lab-country"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Method + Year (60%)  |  Recovery (40%) -->
+          <div class="canvas-split" style="margin-bottom:6px;">
+            <div class="split-60">
+              <div class="form-group" id="fg-def-method">
+                <label>Method <span class="req">*</span></label>
+                <div class="field-wrap">
+                  <select id="def-method" onchange="toggleDefMethodOther()"></select>
+                  <div id="def-method-other-wrap" class="hidden" style="margin-top:5px;">
+                    <input type="text" id="def-method-other" placeholder="Describe the method (required)">
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Analysis Year</label>
+                <div class="field-wrap">
+                  <input type="number" id="def-year" min="1950" max="2025" placeholder="e.g. 2023">
+                </div>
+              </div>
+            </div>
+            <div class="split-40">
+              <div class="form-group">
+                <label>Recovery % <span class="field-tip" data-tip="Analytical recovery percentage used for QC metadata, e.g. 82.5">?</span></label>
+                <div class="field-wrap">
+                  <input type="number" id="def-recovery" step="0.1" min="0" max="200" placeholder="e.g. 82.5">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Accredited radio+expand (60%) | CRM radio+expand (40%) -->
+          <div class="canvas-split" style="align-items:center;">
+            <div class="split-60">
+              <div class="inline-check-row">
+                <input type="checkbox" id="def-accredited" onchange="toggleDefAccred()">
+                <label class="ic-label" for="def-accredited">Accredited lab</label>
+                <div class="ic-expand" id="def-accred-expand">
+                  <input type="text" id="def-accred-body" placeholder="e.g. SADCAS, UKAS">
+                </div>
+              </div>
+            </div>
+            <div class="split-40">
+              <div class="inline-check-row">
+                <input type="checkbox" id="def-crm" onchange="toggleDefCRM()">
+                <label class="ic-label" for="def-crm">CRM used <span class="field-tip" data-tip="Certified reference material, e.g. FAPAS T2748">?</span></label>
+                <div class="ic-expand" id="def-crm-expand">
+                  <input type="text" id="def-crm-name" placeholder="e.g. FAPAS T2748">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="sticky-action-bar" id="step1-action-bar">
+        <button class="btn btn-primary" onclick="saveStudy()" id="btn-save-study">Continue</button>
+        <button class="btn btn-secondary" onclick="saveStudyDraft()" id="btn-save-draft">Save Draft</button>
+        <span id="autosave-stamp-bar" class="autosave-stamp" style="display:none;"></span>
+      </div>
+    </div><!-- /panel-1 -->
+
+
+    <!-- ══════════════════════════════════════════
+         STEP 2
+    ══════════════════════════════════════════ -->
+    <div id="panel-2" class="submit-form" style="display:none;">
+
+      <!-- Aggregated banner -->
+      <div id="agg-summary-panel" style="display:none;">
+        <div class="note-box" style="margin-bottom:12px;">
+          <strong>Aggregated study.</strong> Enter the overall study location, commodity, and reported statistics for each toxin. No individual sample records needed.
+        </div>
+      </div>
+
+      <!-- Individual: progress + bulk upload -->
+      <div id="ind-progress-panel">
+        <div class="sample-progress">
+          <div class="sample-progress-label" id="sp-label">Sample 1 of --</div>
+          <div class="sample-progress-track"><div class="sample-progress-fill" id="sp-fill" style="width:0%"></div></div>
+          <div class="sample-progress-dots" id="sp-dots"></div>
+        </div>
+        <div class="card" id="batch-upload" style="margin-bottom:11px;">
+          <div class="card-title" style="font-size:.84rem;">Bulk Import via Excel</div>
+          <p class="text-muted text-sm" style="margin-bottom:9px;font-size:.76rem;">Use the Excel template for sample, analysis, and result metadata with dropdowns for controlled fields.</p>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="batch-xlsx-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="downloadBatchXlsxTemplate()">Download Template</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="importBatchXlsx()">Import Excel</button>
+          </div>
+          <details style="margin-top:7px;">
+            <summary style="cursor:pointer;font-size:.72rem;color:var(--text-muted);">CSV fallback</summary>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:7px;">
+              <input type="file" id="batch-csv-file" accept=".csv,text/csv">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="downloadBatchCsvTemplate()">Download CSV Template</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="importBatchCsv()">Import CSV</button>
+            </div>
+          </details>
+        </div>
+        <div id="saved-samples-list" style="margin-bottom:9px;"></div>
+      </div>
+
+      <!-- ── Location ── 2-col grid -->
+      <div class="block" id="block-location">
+        <div class="block-header" onclick="toggleBlock('block-location')">
+          <div class="block-title">
+            <span class="block-error-dot" id="err-dot-location"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Location
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-location" onclick="copyBlock('location')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body">
+          <!-- Row 1: Country | Region/State  (2-col) -->
+          <div class="grid-2" style="margin-bottom:6px;">
+            <div class="form-group" id="fg-s-country">
+              <label>Country <span class="req">*</span></label>
+              <div class="field-wrap"><select id="s-country"></select></div>
+            </div>
+            <div class="form-group">
+              <label>Region / State</label>
+              <div class="field-wrap"><input type="text" id="s-region" placeholder="e.g. Kano State"></div>
+            </div>
+          </div>
+          <!-- Row 2: District | GPS Precision | Lat | Lon  (4-col) -->
+          <div class="grid-4">
+            <div class="form-group">
+              <label>District / LGA</label>
+              <div class="field-wrap"><input type="text" id="s-district" placeholder="e.g. Gwale"></div>
+            </div>
+            <div class="form-group">
+              <label>GPS <span class="field-tip" data-tip="How precisely was the location recorded?">?</span></label>
+              <div class="field-wrap">
+                <select id="s-geo-prec">
+                  <option value="">— precision —</option>
+                  <option value="exact_gps">Exact GPS</option>
+                  <option value="village">Village</option>
+                  <option value="district">District</option>
+                  <option value="region">Region/state</option>
+                  <option value="country_centroid">Country only</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Lat <span class="field-tip" data-tip="Latitude in decimal degrees, e.g. 12.0022">?</span></label>
+              <div class="field-wrap"><input type="number" id="s-lat" step="0.000001" min="-90" max="90" placeholder="12.0022"></div>
+            </div>
+            <div class="form-group">
+              <label>Lon <span class="field-tip" data-tip="Longitude in decimal degrees, e.g. 8.5920">?</span></label>
+              <div class="field-wrap"><input type="number" id="s-lon" step="0.000001" min="-180" max="180" placeholder="8.5920"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Commodity & Stage ── 2-col -->
+      <div class="block" id="block-commodity">
+        <div class="block-header" onclick="toggleBlock('block-commodity')">
+          <div class="block-title">
+            <span class="block-error-dot" id="err-dot-commodity"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+            Commodity &amp; Food Chain Stage
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-commodity" onclick="copyBlock('commodity')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body">
+          <div class="grid-2">
+            <div class="form-group" id="fg-s-commodity">
+              <label>Commodity <span class="req">*</span></label>
+              <div class="field-wrap">
+                <select id="s-commodity" onchange="toggleCommodityOther()"></select>
+                <div id="s-commodity-other-wrap" class="hidden" style="margin-top:5px;">
+                  <input type="text" id="s-commodity-other" placeholder="Describe the commodity (required)">
+                </div>
+              </div>
+            </div>
+            <div class="form-group" id="fg-s-stage">
+              <label>Chain Stage <span class="req">*</span></label>
+              <div class="field-wrap">
+                <select id="s-stage" onchange="toggleStageOther()">
+                  <option value="">— select —</option>
+                  <option value="pre_harvest">Pre-harvest (field)</option>
+                  <option value="at_harvest">At harvest</option>
+                  <option value="post_harvest_farm">Post-harvest on farm</option>
+                  <option value="storage">Storage</option>
+                  <option value="processing">Processing</option>
+                  <option value="wholesale">Wholesale</option>
+                  <option value="retail">Retail</option>
+                  <option value="consumer">Consumer / household</option>
+                  <option value="animal_feed">Animal feed</option>
+                  <option value="other">Other (specify)</option>
+                </select>
+                <div id="s-stage-other-wrap" class="hidden" style="margin-top:5px;">
+                  <input type="text" id="s-stage-other" placeholder="Describe the stage (required)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Collection Date & Season ── 4-col (collapsed) -->
+      <div class="block collapsed" id="block-temporal">
+        <div class="block-header" onclick="toggleBlock('block-temporal')">
+          <div class="block-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            Collection Date &amp; Season
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-dim);">Optional</span>
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-temporal" onclick="copyBlock('temporal')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body" style="display:none;">
+          <!-- 4-col: Year | Date | Season | (empty/future) -->
+          <div class="grid-4">
+            <div class="form-group">
+              <label>Year</label>
+              <div class="field-wrap"><input type="number" id="s-col-year" min="1950" max="2025" placeholder="2023"></div>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <div class="field-wrap"><input type="date" id="s-col-date"></div>
+            </div>
+            <div class="form-group">
+              <label>Season</label>
+              <div class="field-wrap">
+                <select id="s-season">
+                  <option value="">— unknown —</option>
+                  <option value="dry">Dry</option>
+                  <option value="wet">Wet / rainy</option>
+                  <option value="harvest">Harvest</option>
+                  <option value="post_harvest">Post-harvest</option>
+                  <option value="unknown">Not reported</option>
+                </select>
+              </div>
+            </div>
+            <!-- 4th cell intentionally empty — consistent grid -->
+            <div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Agronomic & Storage ── mixed 4-col (collapsed) -->
+      <div class="block collapsed" id="block-agronomic">
+        <div class="block-header" onclick="toggleBlock('block-agronomic')">
+          <div class="block-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 7 9 7 5a5 5 0 0110 0c0 4-5 7-5 7z"/></svg>
+            Agronomic &amp; Storage
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-dim);">Optional</span>
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-agronomic" onclick="copyBlock('agronomic')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body" style="display:none;">
+          <!-- Row 1: 4-col dates + processing -->
+          <div class="grid-4" style="margin-bottom:6px;">
+            <div class="form-group">
+              <label>Planting Date</label>
+              <div class="field-wrap"><input type="date" id="s-planting-date"></div>
+            </div>
+            <div class="form-group">
+              <label>Harvest Date</label>
+              <div class="field-wrap"><input type="date" id="s-harvest-date"></div>
+            </div>
+            <div class="form-group">
+              <label>Post-harvest Processing</label>
+              <div class="field-wrap"><input type="text" id="s-post-harvest-processing" placeholder="e.g. sun dried, ground"></div>
+            </div>
+            <div class="form-group">
+              <label>Crop Variety</label>
+              <div class="field-wrap"><input type="text" id="s-variety" placeholder="e.g. SAMMAZ 15"></div>
+            </div>
+          </div>
+          <!-- Row 2: 4-col storage info -->
+          <div class="grid-4" style="margin-bottom:6px;">
+            <div class="form-group">
+              <label>Production System</label>
+              <div class="field-wrap">
+                <select id="s-prod-sys">
+                  <option value="">— unknown —</option>
+                  <option value="subsistence">Subsistence</option>
+                  <option value="smallholder">Smallholder</option>
+                  <option value="commercial">Commercial</option>
+                  <option value="unknown">Not reported</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Storage Type</label>
+              <div class="field-wrap">
+                <select id="s-storage" onchange="toggleStorageOther()">
+                  <option value="">— unknown —</option>
+                  <option value="open_sack">Open sack</option>
+                  <option value="hermetic_bag">Hermetic / PICS bag</option>
+                  <option value="metal_silo">Metal silo</option>
+                  <option value="warehouse">Warehouse</option>
+                  <option value="traditional_granary">Traditional granary</option>
+                  <option value="refrigerated">Refrigerated</option>
+                  <option value="none">Not stored</option>
+                  <option value="unknown">Unknown</option>
+                  <option value="other">Other (specify)</option>
+                </select>
+                <div id="s-storage-other-wrap" class="hidden" style="margin-top:5px;">
+                  <input type="text" id="s-storage-other" placeholder="Describe storage (required)">
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Storage Duration (days)</label>
+              <div class="field-wrap"><input type="number" id="s-storage-days" min="0" placeholder="e.g. 90"></div>
+            </div>
+            <div class="form-group">
+              <label>Sample Weight (g)</label>
+              <div class="field-wrap"><input type="number" id="s-weight" step="0.01" min="0" placeholder="e.g. 500"></div>
+            </div>
+          </div>
+          <!-- Row 3: 2-col ticks (irrigation | composite) -->
+          <div class="grid-2">
+            <div style="display:flex;align-items:center;gap:7px;padding:4px 0;">
+              <input type="checkbox" id="s-irrigation" style="width:14px;height:14px;accent-color:var(--lime);margin:0;">
+              <label for="s-irrigation" style="font-size:.76rem;font-weight:600;color:var(--text-muted);cursor:pointer;">Irrigation used</label>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;padding:4px 0;flex-wrap:wrap;">
+              <input type="checkbox" id="s-composite" onchange="toggleComposite()" style="width:14px;height:14px;accent-color:var(--lime);margin:0;">
+              <label for="s-composite" style="font-size:.76rem;font-weight:600;color:var(--text-muted);cursor:pointer;">
+                Composite sample <span class="field-tip" data-tip="Multiple physical sub-units blended before analysis. Different from aggregated mode.">?</span>
+              </label>
+              <div id="s-units-wrap" style="display:none;margin-top:4px;width:100%;">
+                <div class="form-group">
+                  <label>Units <span class="req">*</span></label>
+                  <div class="field-wrap"><input type="number" id="s-units" min="2" placeholder="e.g. 10"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="note-box" style="margin-top:8px;font-size:.72rem;">
+            <strong>Composite</strong> = multiple sub-units blended before analysis. Different from <strong>Aggregated</strong> (set in Step 1) where samples were analysed separately but only group statistics are reported.
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Environmental ── 4-col (collapsed) -->
+      <div class="block collapsed" id="block-environmental">
+        <div class="block-header" onclick="toggleBlock('block-environmental')">
+          <div class="block-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>
+            Environmental Conditions
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-dim);">Optional</span>
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-environmental" onclick="copyBlock('environmental')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body" style="display:none;">
+          <div class="grid-4">
+            <div class="form-group">
+              <label>Moisture (%)</label>
+              <div class="field-wrap"><input type="number" id="s-moisture" step="0.1" min="0" max="100" placeholder="e.g. 13.5"></div>
+            </div>
+            <div class="form-group">
+              <label>Water Activity <span class="field-tip" data-tip="Water activity (aw) on a scale of 0–1, e.g. 0.85">?</span></label>
+              <div class="field-wrap"><input type="number" id="s-aw" step="0.001" min="0" max="1" placeholder="0.00–1.00"></div>
+            </div>
+            <div class="form-group">
+              <label>Temp (°C)</label>
+              <div class="field-wrap"><input type="number" id="s-temp" step="0.1" placeholder="e.g. 28.5"></div>
+            </div>
+            <div class="form-group">
+              <label>Humidity (%)</label>
+              <div class="field-wrap"><input type="number" id="s-humidity" step="0.1" min="0" max="100" placeholder="e.g. 72"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Fungal ID & NCBI ── 2-col (collapsed) -->
+      <div class="block collapsed" id="block-biological">
+        <div class="block-header" onclick="toggleBlock('block-biological')">
+          <div class="block-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M11 8v6M8 11h6"/></svg>
+            Fungal ID &amp; NCBI
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-dim);">Optional</span>
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-biological" onclick="copyBlock('biological')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body" style="display:none;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Fungal Species</label>
+              <div class="field-wrap">
+                <input type="text" id="s-fungi" placeholder="e.g. A. flavus, A. parasiticus" oninput="document.getElementById('s-ncbi-wrap').style.display=this.value.trim()?'block':'none'">
+                <p class="form-help">Comma-separated</p>
+              </div>
+            </div>
+            <div id="s-ncbi-wrap" style="display:none;">
+              <div class="form-group">
+                <label>NCBI IDs <span class="field-tip" data-tip="GenBank / WGS / BioSample accessions for the identified strains, e.g. CP012517, SAMN12345678">?</span></label>
+                <div class="field-wrap">
+                  <input type="text" id="s-ncbi" placeholder="e.g. CP012517, SAMN12345678">
+                  <p class="form-help">Comma-separated</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Analysis Override ── 2-col + 4-col (collapsed) -->
+      <div class="block collapsed" id="block-analysis-override">
+        <div class="block-header" onclick="toggleBlock('block-analysis-override')">
+          <div class="block-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18"/></svg>
+            Analysis Override
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-dim);">Leave blank to use Step 1 defaults</span>
+          </div>
+          <div class="block-actions">
+            <button class="btn-copy-block" id="copy-analysis" onclick="copyBlock('analysis')" disabled>↑ Copy from previous</button>
+            <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+        <div class="block-body" style="display:none;">
+          <!-- Row 1: Method | Lab  (2-col) -->
+          <div class="grid-2" style="margin-bottom:6px;">
+            <div class="form-group">
+              <label>Method</label>
+              <div class="field-wrap">
+                <select id="s-method-override" onchange="toggleSampleMethodOther()"><option value="">— use default —</option></select>
+                <div id="s-method-other-wrap" class="hidden" style="margin-top:5px;">
+                  <input type="text" id="s-method-other" placeholder="Describe the method">
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Lab</label>
+              <div class="field-wrap"><input type="text" id="s-lab-override" placeholder="Leave blank for default"></div>
+            </div>
+          </div>
+          <!-- Row 2: Solvent | Recovery  (2-col) -->
+          <div class="grid-2" style="margin-bottom:6px;">
+            <div class="form-group">
+              <label>Solvent</label>
+              <div class="field-wrap"><input type="text" id="s-solvent" placeholder="e.g. 80% methanol/water"></div>
+            </div>
+            <div class="form-group">
+              <label>Recovery %</label>
+              <div class="field-wrap"><input type="number" id="s-recovery" step="0.1" min="0" max="200" placeholder="Leave blank for default"></div>
+            </div>
+          </div>
+          <!-- Row 3: Analysis Notes (full width) -->
+          <div class="form-group">
+            <label>Notes</label>
+            <div class="field-wrap"><textarea id="s-analysis-notes" placeholder="QC notes for this sample…" rows="2"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Results ── -->
+      <div class="block" id="block-results">
+        <div class="block-header" onclick="toggleBlock('block-results')">
+          <div class="block-title">
+            <span class="block-error-dot" id="err-dot-results"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+            Results
+            <span style="font-size:.69rem;font-weight:400;color:var(--text-muted);">required before saving</span>
+          </div>
+          <svg class="block-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+        </div>
+        <div class="block-body">
+          <div class="result-type-selector">
+            <div class="result-type-label">Result type for this study</div>
+            <div id="result-type-display" style="font-size:.81rem;font-weight:600;color:var(--text);">Not declared</div>
+          </div>
+          <div id="toxin-entries"></div>
+          <button class="btn btn-secondary" onclick="addToxinRow()" style="margin-bottom:9px;font-size:.77rem;">+ Add another toxin</button>
+          <div class="form-group">
+            <label>Sample Notes</label>
+            <div class="field-wrap"><textarea id="s-notes" placeholder="Any additional context…" rows="2"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sticky-action-bar" id="step2-action-bar">
+        <button class="btn btn-primary" onclick="saveSampleOrAgg()" id="btn-save-sample">Save Sample</button>
+        <button class="btn btn-secondary" onclick="prevSample()" id="btn-prev-sample" style="display:none;">← Prev</button>
+        <button class="btn btn-secondary" onclick="nextSample()" id="btn-next-sample" style="display:none;">Next →</button>
+        <button class="btn" onclick="goStep(1)" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);font-size:.77rem;">← Back</button>
+      </div>
+
+      <div class="submit-lock-banner" id="submit-lock-banner" style="margin-top:10px;">
+        <svg id="submit-lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <span id="submit-lock-msg" style="flex:1;min-width:0;">Enter all samples to unlock submission.</span>
+        <button class="btn btn-success" onclick="submitStudy()" id="btn-submit-study" style="display:none;margin-left:auto;flex-shrink:0;">Submit</button>
+      </div>
+    </div><!-- /panel-2 -->
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/submission.js"></script>
+<script src="js/announcement-banner.js"></script>
+</body>
+</html>

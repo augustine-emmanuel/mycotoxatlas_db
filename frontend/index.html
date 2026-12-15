@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MycoToxAtlas | Pan-African Mycotoxin Surveillance</title>
+  <meta name="description" content="Pan-African mycotoxin surveillance platform for open data, regulatory intelligence, newsletters, and research submissions.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="rebased-shell shell-page landing-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+
+  <div class="container">
+  <main id="main">
+    
+
+    <!-- ══ IMAGE CAROUSEL ══════════════════════════════════════ -->
+    <section class="landing-carousel" aria-label="Surveillance imagery">
+      <div class="carousel-track-wrap">
+        <div class="carousel-track" id="carousel-track">
+          <!-- Slides injected by JS from assets/landing/ -->
+        </div>
+      </div>
+      <button class="carousel-arrow prev" id="carousel-prev" aria-label="Previous image">&#8592;</button>
+      <button class="carousel-arrow next" id="carousel-next" aria-label="Next image">&#8594;</button>
+      <div class="carousel-dots" id="carousel-dots"></div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="submit.html">Submit</a>
+        <a class="btn btn-primary btn-lg" href="explore.html">Explore</a>
+        <a class="btn btn-primary btn-lg" href="map.html">Limits</a>
+      </div>   
+      
+      <form class="hero-search" action="/search.html" method="get">
+        <input type="text" name="q" placeholder="Search mycotoxins, commodities, countries..." />
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <!-- ══ TWO-PANE BODY ════════════════════════════════════════ -->
+    <div class="two-pane-shell">
+
+      <!-- ── LEFT PANE ──────────────────────────────────────── -->
+      <div class="pane-left">
+
+        <!-- Medium Articles -->
+        <section aria-labelledby="medium-heading">
+          <div class="panel-header">
+            <div>
+              <p class="panel-eyebrow" id="medium-heading">medium article</p>
+            </div>
+            <a class="panel-link-sm" href="https://medium.com" target="_blank" rel="noopener">View all →</a>
+          </div>
+          <div class="medium-grid" id="medium_grid">
+            <!-- Medium widget injects here -->
+            <div class="medium-card">
+              <div class="medium-card-img-placeholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <div class="medium-card-body">
+                <span class="medium-card-tag">Aflatoxins</span>
+                <p class="medium-card-title"><a href="#">Loading latest articles…</a></p>
+                <p class="medium-card-meta">MTA Research Team · 2 min read</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Regulatory Intelligence -->
+        <section aria-labelledby="reg-heading">
+          <div class="panel-header">
+            <div>
+              <p class="panel-eyebrow" id="reg-heading">Regulatory Intelligence</p>
+            </div>
+            <a class="panel-link-sm" href="map.html">Open full map →</a>
+          </div>
+          <div class="reg-toxin-bar">
+            <label for="reg-toxin-select">Focus toxin</label>
+            <select id="reg-toxin-select" class="reg-select"></select>
+          </div>
+          <div class="reg-stats-row">
+            <div class="reg-stat-pill">
+              <span>Countries with limits</span>
+              <strong id="reg-country-count">—</strong>
+            </div>
+            <div class="reg-stat-pill">
+              <span>Codex-linked entries</span>
+              <strong id="reg-codex-count">—</strong>
+            </div>
+            <div class="reg-stat-pill">
+              <span>Strictest limit</span>
+              <strong id="reg-min-limit">—</strong>
+            </div>
+          </div>
+          <div class="reg-entry-list" id="reg-preview-list">
+            <div class="reg-entry">
+              <span class="reg-entry-country">—</span>
+              <span class="reg-entry-commodity">Loading regulatory data…</span>
+              <span class="reg-entry-limit">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Published Briefs -->
+        <section aria-labelledby="briefs-heading">
+          <div class="panel-header">
+            <div>
+              <p class="panel-eyebrow" id="briefs-heading">Published Briefs</p>
+            </div>
+            <span class="panel-link-sm">Latest posts</span>
+          </div>
+          <div class="briefs-list" id="newsletters-grid">
+            <div class="brief-row">
+              <div>
+                <p class="brief-title">Loading published briefs…</p>
+                <p class="brief-meta">—</p>
+              </div>
+              <span class="brief-tag">—</span>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /pane-left -->
+
+      <!-- ── VERTICAL DIVIDER ──────────────────────────────── -->
+      <div class="pane-divider" role="separator" aria-hidden="true"></div>
+
+      <!-- ── RIGHT PANE ─────────────────────────────────────── -->
+      <div class="pane-right">
+
+        <!-- Surveillance Metrics 2×2 -->
+        <p class="metrics-header">Surveillance Metrics</p>
+        <p style="font-size:0.72rem; color:var(--color-text-secondary,#aaa); margin:-0.5rem 0 0.75rem; line-height:1.4;" id="stats-freshness">Refreshing metrics…</p>
+        <div class="metrics-2x2">
+          <div class="metric-cell">
+            <span class="metric-label">Samples</span>
+            <span class="metric-value" id="stat-samples" aria-live="polite">—</span>
+            <span class="metric-sub">Approved records</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Countries</span>
+            <span class="metric-value" id="stat-countries" aria-live="polite">—</span>
+            <span class="metric-sub">Represented</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Results</span>
+            <span class="metric-value" id="stat-results" aria-live="polite">—</span>
+            <span class="metric-sub">Toxin readings</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Studies</span>
+            <span class="metric-value" id="stat-studies" aria-live="polite">—</span>
+            <span class="metric-sub">Contributing</span>
+          </div>
+        </div>
+
+        <hr class="h-rule">
+
+        <!-- Leaderboard -->
+        <p class="right-section-label">Contributor Leaderboard</p>
+        <div class="leaderboard-list" id="leaderboard-panel">
+          <div class="lb-row">
+            <span class="lb-rank gold">1</span>
+            <div class="lb-avatar">—</div>
+            <span class="lb-name">Loading…</span>
+            <span class="lb-score">—</span>
+          </div>
+        </div>
+        <a class="lb-opt-in" href="profile.html">Opt in to leaderboard →</a>
+
+        <hr class="h-rule">
+
+        <!-- Partnership / Sponsored Ads -->
+
+        <section id="partnerships-panel">
+
+        <p class="right-section-label">
+            Sponsored
+        </p>
+
+        <div id="rotating-ads"></div>
+
+        </section>
+
+        
+
+      </div><!-- /pane-right -->
+
+    </div><!-- /two-pane-shell -->
+
+    <!-- ══ COLLABORATORS ════════════════════════════════════════ -->
+
+    <section
+    class="collaborators-section"
+    aria-labelledby="collab-heading"
+    >
+
+    <div class="collab-header">
+
+        <div>
+        <span
+            class="collab-eyebrow"
+            id="collab-heading"
+        >
+            Supported By
+        </span>
+        </div>
+
+        <p class="collab-note">
+        Our institutional partners and collaborators.
+        </p>
+
+    </div>
+
+    <div
+        class="logo-grid"
+        id="collaborator-logos"
+    ></div>
+
+    </section>
+
+
+  </main>
+
+  <div id="public-footer"></div>
+
+  <!-- Newsletter modal (unchanged) -->
+  <div class="newsletter-modal" id="newsletter-modal" hidden>
+    <div class="newsletter-backdrop" data-close-newsletter="true"></div>
+    <div class="newsletter-dialog">
+      <button class="newsletter-close" id="newsletter-close" type="button" aria-label="Close newsletter">&times;</button>
+      <div id="newsletter-modal-content">
+        <div class="empty-state">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="public-nav.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/medium-widget.js"></script>
+  <script src="js/ads-widget.js"></script>
+  <script src="js/collaborators.js"></script>
+  <script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MycoToxAtlas - Regulatory Map</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script>document.documentElement.className=localStorage.getItem("mta_theme")||"dark"</script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden><span>You are offline.</span></div>
+<div class="app-layout">
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html"><img src="logo.svg" width="28" height="28" alt="MycoToxAtlas &mdash; go to homepage"><span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span></a>
+    <nav class="topbar-nav">
+      <a class="topbar-nav-link" href="index.html">Home</a>
+      <a class="topbar-nav-link" href="dashboard.html">Dashboard</a>
+      <a class="topbar-nav-link" href="submit.html">Submit Data</a>
+      <a class="topbar-nav-link active" href="map.html">Regulatory Map</a>
+      <a class="topbar-nav-link" href="explore.html">Explore</a>
+      <a class="topbar-nav-link" href="about.html">About</a>
+    </nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+  <nav class="sidebar" id="app-nav"></nav>
+  <main class="main" id="main">
+    <div class="page-header"><h1 class="page-title">Regulatory Map</h1><p class="page-subtitle">National maximum permitted levels across Africa</p></div>
+    <div class="card">
+      <div class="card-title">Filter</div>
+      <div class="form-row cols-3" style="margin:0">
+        <div class="form-group"><label>Toxin</label><select id="map-toxin"></select></div>
+        <div class="form-group"><label>Commodity</label><select id="map-commodity"></select></div>
+        <div style="align-self:flex-end;padding-bottom:14px"><button class="btn btn-primary" onclick="loadMapData()">Update Map</button></div>
+      </div>
+    </div>
+
+    <div class="atlas-summary-grid" style="margin-top:16px">
+      <div class="stat-card"><div class="stat-label">Countries With Rules</div><div class="stat-value" id="atlas-country-count">0</div><div class="stat-sub" id="atlas-country-sub">No active view</div></div>
+      <div class="stat-card blue"><div class="stat-label">Strictest Limit</div><div class="stat-value" id="atlas-strictest-value">--</div><div class="stat-sub" id="atlas-strictest-sub">Waiting for selection</div></div>
+      <div class="stat-card yellow"><div class="stat-label">Codex Benchmark</div><div class="stat-value" id="atlas-codex-value">--</div><div class="stat-sub" id="atlas-codex-sub">No Codex reference</div></div>
+    </div>
+
+    <div class="card atlas-map-shell" style="margin-top:16px">
+      <div class="card-header">
+        <div class="card-title">Africa Regulatory Atlas</div>
+        <div class="atlas-legend" id="atlas-legend">
+          <span class="atlas-legend-title">Strictness</span>
+          <span class="atlas-legend-chip atlas-legend-1">Most permissive</span>
+          <span class="atlas-legend-chip atlas-legend-2">Moderate</span>
+          <span class="atlas-legend-chip atlas-legend-3">Tighter</span>
+          <span class="atlas-legend-chip atlas-legend-4">Strictest</span>
+          <span class="atlas-legend-chip atlas-legend-missing">No national rule</span>
+        </div>
+      </div>
+      <div class="atlas-layout">
+        <div class="atlas-map-stack">
+          <div class="atlas-map-frame">
+            <div id="atlas-map"></div>
+          </div>
+          <div class="atlas-map-caption" id="atlas-map-caption">Loading hosted geometry and regulatory overlays...</div>
+        </div>
+        <p class="atlas-detail-anchor" aria-hidden="true">Selected region details &darr;</p>
+        <aside class="atlas-detail" id="atlas-detail">
+          <div class="atlas-detail-empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <h3>Select a country</h3>
+            <p>Choose a country tile to inspect the strictest national rule, Codex comparison, and regulatory notes for the current toxin.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Limit Comparison Table</div>
+      <div id="limits-table"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+  </main>
+</div>
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="js/map.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</body>
+</html>

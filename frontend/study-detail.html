@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MycoToxAtlas &mdash; Study Detail</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>document.documentElement.className = localStorage.getItem('mta_theme') || 'dark';</script>
+  <style>
+    /* ── Two-column detail layout ─────────────────────────────── */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 268px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .detail-layout { grid-template-columns: 1fr; } }
+
+    /* ── Meta table ───────────────────────────────────────────── */
+    .meta-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .meta-table td {
+      padding: 5px 0;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border, rgba(255,255,255,.07));
+      line-height: 1.4;
+    }
+    .meta-table tr:last-child td { border-bottom: none; }
+    .meta-table td:first-child {
+      color: var(--text-muted, #888);
+      width: 130px;
+      padding-right: 12px;
+    }
+    .meta-table td.dim { color: var(--text-muted, #888); }
+
+    /* ── Section label ────────────────────────────────────────── */
+    .sect-label {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      color: var(--text-muted, #888);
+      margin: 18px 0 8px;
+    }
+    .sect-label:first-child { margin-top: 0; }
+
+    /* ── Sample cards ─────────────────────────────────────────── */
+    .sample-card { border-top: 1px solid var(--border, rgba(255,255,255,.07)); }
+    .sc-hdr {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; cursor: pointer; user-select: none;
+    }
+    .sc-hdr:hover { opacity: .85; }
+    .sc-num { font-size: .72rem; font-weight: 700; color: var(--text-muted,#888); width: 22px; flex-shrink: 0; }
+    .sc-info { flex: 1; }
+    .sc-title { font-size: .85rem; font-weight: 600; }
+    .sc-sub   { font-size: .75rem; color: var(--text-muted,#888); margin-top: 2px; }
+    .sc-chev  { flex-shrink: 0; color: var(--text-muted,#888); transition: transform .15s; }
+    .sc-body  { padding: 0 0 16px; display: none; }
+
+    /* ── Accession chip ───────────────────────────────────────── */
+    .acc-link {
+      font-family: var(--font-mono, monospace);
+      font-size: .78rem; font-weight: 700;
+      color: var(--lime,#a3e635); text-decoration: none;
+      background: rgba(163,230,53,.1); padding: 2px 7px; border-radius: 3px;
+    }
+    .acc-link:hover { text-decoration: underline; }
+    .acc-pending { font-size: .75rem; color: var(--text-muted,#888); font-style: italic; }
+
+    /* ── Analysis block ───────────────────────────────────────── */
+    .analysis-block {
+      background: var(--surface2, rgba(255,255,255,.04));
+      border: 1px solid var(--border, rgba(255,255,255,.07));
+      border-radius: 6px; padding: 14px; margin-bottom: 10px;
+    }
+    .analysis-label {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--text-muted,#888);
+      margin-bottom: 10px; display: block;
+    }
+
+    /* ── Results table ────────────────────────────────────────── */
+    .results-table { width: 100%; border-collapse: collapse; font-size: .76rem; margin-top: 8px; }
+    .results-table th {
+      text-align: left; padding: 4px 8px 4px 0;
+      color: var(--text-muted,#888); font-weight: 600;
+      border-bottom: 1px solid var(--border,rgba(255,255,255,.07));
+      white-space: nowrap;
+    }
+    .results-table td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--border,rgba(255,255,255,.05)); vertical-align: top; }
+    .results-table tr:last-child td { border-bottom: none; }
+    .results-table .hi  { font-weight: 600; }
+    .results-table .dim { color: var(--text-muted,#888); }
+
+    /* ── Samples summary table ────────────────────────────────── */
+    .samples-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .samples-table th {
+      text-align: left; padding: 5px 8px 5px 0;
+      color: var(--text-muted,#888); font-weight: 600;
+      border-bottom: 1px solid var(--border,rgba(255,255,255,.07));
+      white-space: nowrap;
+    }
+    .samples-table td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--border,rgba(255,255,255,.05)); vertical-align: middle; }
+    .samples-table tr:last-child td { border-bottom: none; }
+    .samples-table tr.clickable { cursor: pointer; }
+    .samples-table tr.clickable:hover td { opacity: .8; }
+
+    /* ── Notes ────────────────────────────────────────────────── */
+    .notes-block {
+      font-size: .82rem; color: var(--text-muted,#888); line-height: 1.5;
+      padding: 10px 12px;
+      background: var(--surface2, rgba(255,255,255,.04));
+      border-radius: 4px;
+      border-left: 2px solid var(--border,rgba(255,255,255,.1));
+    }
+
+    /* ── Quality / score display (public) ─────────────────────── */
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px;
+      background: var(--surface2, rgba(255,255,255,.04));
+      border: 1px solid var(--border,rgba(255,255,255,.07));
+      border-radius: 6px; font-size: .83rem;
+    }
+    .score-val {
+      font-family: var(--font-mono, monospace);
+      font-size: 1.2rem; font-weight: 700;
+      color: var(--lime,#a3e635);
+    }
+    .tier-gold   { color: #f5c542; }
+    .tier-high   { color: var(--lime,#a3e635); }
+    .tier-ok     { color: var(--text,#e8eae4); }
+
+    /* ── Review bar ───────────────────────────────────────────── */
+    .review-bar {
+      position: sticky; top: 0; z-index: 80;
+      background: var(--surface,#111);
+      border-bottom: 1px solid var(--border,rgba(255,255,255,.07));
+      padding: 8px 20px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .review-bar a { font-size: .8rem; color: var(--text-muted,#888); text-decoration: none; }
+    .review-bar a:hover { color: var(--text,#e8eae4); }
+    .review-bar-title { font-size: .82rem; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ── Checklist panel ──────────────────────────────────────── */
+    .cl-layer {
+      margin-bottom: 14px; padding: 14px 16px;
+      border: 1px solid var(--border,rgba(255,255,255,.07)); border-radius: 6px;
+    }
+    .cl-layer-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--text-muted,#888); margin-bottom: 10px;
+    }
+    .cl-pts { font-family: var(--font-mono,monospace); font-size: .75rem; color: var(--lime,#a3e635); }
+    .cl-row {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 5px 0; cursor: pointer; font-size: .83rem;
+      color: var(--text,#e8eae4); line-height: 1.4;
+    }
+    .cl-row:hover { opacity: .85; }
+    .cl-row input[type=checkbox] { flex-shrink: 0; accent-color: var(--lime,#a3e635); width: 13px; height: 13px; margin-top: 2px; }
+    .cl-row input[type=checkbox]:disabled { opacity: .5; cursor: default; }
+    .cl-row.prefilled { color: var(--text-muted,#888); font-style: italic; }
+    .cl-tag {
+      margin-left: auto; white-space: nowrap; font-size: .68rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 3px;
+      background: rgba(163,230,53,.1); color: var(--lime,#a3e635);
+      font-family: var(--font-mono,monospace);
+    }
+    .cl-tag-neg { background: rgba(220,50,50,.1); color: #e05; }
+  </style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden><span>You are offline.</span></div>
+
+<div class="app-layout">
+
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html">
+      <img src="logo.svg" width="28" height="28" alt="MycoToxAtlas &mdash; go to homepage">
+      <span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span>
+    </a>
+    <nav class="topbar-nav" aria-label="Primary"></nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+
+  <nav class="sidebar" id="app-nav" aria-label="Sidebar"></nav>
+
+  <main class="main" id="main">
+
+    <!-- Review bar — reviewers/admins only, when study is open for review -->
+    <div class="review-bar" id="review-bar" style="display:none">
+      <a href="admin.html">&larr; Queue</a>
+      <span class="review-bar-title" id="rb-title"></span>
+      <span id="rb-status"></span>
+      <button class="btn btn-primary btn-sm" onclick="openChecklist()">Open checklist</button>
+      <button id="rb-admin-override" class="btn btn-ghost btn-sm" style="display:none" onclick="doAdminOverride()">Admin override</button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading-wrap" style="padding:60px 0;text-align:center">
+      <div class="loading"><div class="spinner"></div>Loading study&hellip;</div>
+    </div>
+
+    <!-- Content -->
+    <div id="detail-wrap" style="display:none">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" style="padding:14px 0 0;margin-bottom:4px">
+        <span style="font-size:.78rem;color:var(--text-muted,#888)">
+          <a href="dashboard.html" style="color:var(--text-muted,#888);text-decoration:none">Dashboard</a>
+          <span style="margin:0 5px">/</span>
+          <a href="studies.html" style="color:var(--text-muted,#888);text-decoration:none">Studies</a>
+          <span style="margin:0 5px">/</span>
+          <span id="bc-title" style="color:var(--text,#e8eae4)"></span>
+        </span>
+      </nav>
+
+      <!-- Page header -->
+      <div class="page-header" style="padding-bottom:0">
+        <h1 class="page-title" id="sd-title" style="margin-bottom:6px"></h1>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+          <span id="sd-status"></span>
+          <span id="sd-msa"></span>
+        </div>
+        <p style="font-size:.82rem;color:var(--text-muted,#888);margin:0" id="sd-sub"></p>
+      </div>
+
+      <div class="card" id="sd-embargo-card" style="display:none;margin-top:16px;border-left:3px solid #f0a500;background:var(--surface2, rgba(255,255,255,.04))">
+        <div class="card-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-amber">Embargoed</span>
+          <span>Access restricted until the embargo expires</span>
+        </div>
+        <div style="font-size:.84rem;line-height:1.6;color:var(--text-muted,#888)" id="sd-embargo-text"></div>
+      </div>
+
+      <div class="api-access-strip">
+        <span class="badge badge-msa" id="msa-badge"></span>
+        <code id="api-snippet"></code>
+        <!-- <a href="/api-docs.html">API docs →</a> -->
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="detail-layout" style="margin-top:20px">
+
+        <!-- LEFT -->
+        <div style="min-width:0;display:flex;flex-direction:column;gap:16px">
+
+          <div class="card">
+            <div class="card-title">Study metadata</div>
+            <table class="meta-table"><tbody id="sd-meta"></tbody></table>
+            <div id="sd-authors-wrap" style="display:none">
+              <div class="sect-label">Authors</div>
+              <div id="sd-authors" style="font-size:.83rem;line-height:1.5"></div>
+            </div>
+            <div id="sd-notes-wrap" style="display:none">
+              <div class="sect-label">Reviewer notes</div>
+              <div class="notes-block" id="sd-notes"></div>
+            </div>
+          </div>
+
+          <!-- Quality / score card — shown to non-reviewers when study is approved -->
+          <div class="card" id="sd-quality-card" style="display:none">
+            <div class="card-title">Data quality</div>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+              <div class="score-pill">
+                <span id="sq-tier-icon"></span>
+                <span class="score-val" id="sq-score">&mdash;</span>
+                <span style="font-size:.75rem;color:var(--text-muted,#888)">/ 100</span>
+                <span id="sq-tier-label" style="font-size:.8rem;font-weight:600"></span>
+              </div>
+              <span style="font-size:.8rem;color:var(--text-muted,#888)" id="sq-reviews"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="sd-samples-hdr">Samples</div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-ghost btn-sm" onclick="expandAll()">Expand all</button>
+                <button class="btn btn-ghost btn-sm" onclick="collapseAll()">Collapse all</button>
+              </div>
+            </div>
+            <div id="sd-samples-table" style="margin-bottom:16px;overflow-x:auto"></div>
+            <div id="sd-samples"></div>
+          </div>
+
+          <!-- Bottom review actions — reviewer/admin only -->
+          <div id="bottom-actions" style="display:none;gap:10px;flex-wrap:wrap;padding:4px 0 8px">
+            <button class="btn btn-primary" onclick="openChecklist()">Open checklist &amp; score</button>
+            <a href="admin.html" class="btn btn-ghost">Back to queue</a>
+          </div>
+
+        </div><!-- /left -->
+
+        <!-- RIGHT -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <div class="card">
+            <div class="card-title">Submitter</div>
+            <table class="meta-table"><tbody id="sd-submitter"></tbody></table>
+          </div>
+
+          <div class="card" id="sd-links-card" style="display:none">
+            <div class="card-title">External links</div>
+            <div id="sd-links" style="display:flex;flex-direction:column;gap:8px;font-size:.83rem"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Record info</div>
+            <table class="meta-table"><tbody id="sd-record-info"></tbody></table>
+          </div>
+
+        </div><!-- /right -->
+      </div><!-- /detail-layout -->
+    </div><!-- /detail-wrap -->
+
+    <!-- Checklist modal — reviewer/admin only -->
+    <div id="checklist-panel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;overflow-y:auto">
+      <div style="max-width:640px;margin:40px auto 60px;padding:0 16px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Structured Review Checklist</div>
+            <button class="btn btn-ghost btn-sm" onclick="closeChecklist()">&times; Close</button>
+          </div>
+
+          <!-- Prefill notice -->
+          <div style="margin-bottom:14px;padding:10px 12px;border:1px solid rgba(163,230,53,.2);border-radius:4px;background:rgba(163,230,53,.05);font-size:.8rem;color:var(--text-muted,#888)">
+            <strong style="color:var(--lime,#a3e635)">Auto-prefilled</strong> from submitted study data. Review each item and adjust if needed before submitting.
+          </div>
+
+          <!-- Aggregated warning -->
+          <div id="cl-agg-warn" style="display:none;margin-bottom:14px;padding:10px 12px;border:1px solid rgba(240,165,0,.3);border-radius:4px;background:rgba(240,165,0,.06);font-size:.8rem;color:#f0a500">
+            ⚠ result_type is <strong>aggregated</strong> — concentration_min, max and sd are required. Each missing field applies a &minus;8 pt penalty to Layer D.
+          </div>
+
+          <!-- Live score -->
+          <div style="display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--surface2,rgba(255,255,255,.04));border:1px solid var(--border,rgba(255,255,255,.07));border-radius:6px;margin-bottom:16px;flex-wrap:wrap">
+            <span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted,#888)">Score</span>
+            <span id="cl-score" style="font-size:1.4rem;font-weight:700;color:var(--lime,#a3e635);font-family:var(--font-mono,monospace)">0</span>
+            <span style="font-size:.78rem;color:var(--text-muted,#888)">/ 100</span>
+            <span id="cl-tier" style="margin-left:auto;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:3px;background:var(--surface2,rgba(255,255,255,.06));color:var(--text-muted,#888)">—</span>
+          </div>
+
+          <form id="cl-form" onsubmit="return false">
+
+            <div class="cl-layer">
+              <div class="cl-layer-hdr">Layer A &mdash; Structural Completeness <span class="cl-pts" id="pts-a">0 / 30</span></div>
+              <label class="cl-row"><input type="checkbox" data-layer="a" data-pts="5"  name="has_samples"> At least 1 sample linked to study <span class="cl-tag">5 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="a" data-pts="10" name="samples_have_analyses"> Each sample has &ge;1 analysis record <span class="cl-tag">10 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="a" data-pts="10" name="analyses_have_results"> Each analysis has &ge;1 result record <span class="cl-tag">10 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="a" data-pts="5"  name="no_orphan_fk"> No orphan foreign key relationships <span class="cl-tag">5 pts</span></label>
+            </div>
+
+            <div class="cl-layer">
+              <div class="cl-layer-hdr">Layer B &mdash; Method Transparency <span class="cl-pts" id="pts-b">0 / 20</span></div>
+              <label class="cl-row"><input type="checkbox" data-layer="b" data-pts="5" name="method_specified"> Method specified (ref_methods or method_other) <span class="cl-tag">5 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="b" data-pts="5" name="lod_present"> LOD provided <span class="cl-tag">5 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="b" data-pts="3" name="loq_present"> LOQ provided <span class="cl-tag">3 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="b" data-pts="3" name="extraction_described"> Extraction method described <span class="cl-tag">3 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="b" data-pts="2" name="recovery_reported"> Recovery / spike recovery reported <span class="cl-tag">2 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="b" data-pts="2" name="institution_provided"> Institutional affiliation provided <span class="cl-tag">2 pts</span></label>
+            </div>
+
+            <div class="cl-layer">
+              <div class="cl-layer-hdr">Layer C &mdash; Sample Coverage Integrity <span class="cl-pts" id="pts-c">0 / 15</span></div>
+              <label class="cl-row"><input type="checkbox" data-layer="c" data-pts="4" name="country_provided"> Geographic location provided (country minimum) <span class="cl-tag">4 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="c" data-pts="2" name="subnational_provided"> Sub-national location provided <span class="cl-tag">2 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="c" data-pts="3" name="collection_year"> Collection year provided <span class="cl-tag">3 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="c" data-pts="3" name="food_chain_stage"> Food chain stage defined <span class="cl-tag">3 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="c" data-pts="3" name="commodity_matrix"> Commodity matrix specified <span class="cl-tag">3 pts</span></label>
+            </div>
+
+            <div class="cl-layer">
+              <div class="cl-layer-hdr">Layer D &mdash; Data Reporting Completeness <span class="cl-pts" id="pts-d">0 / 25</span></div>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="5" name="conc_mean"> concentration_mean present <span class="cl-tag">5 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="3" name="unit_specified"> Unit specified <span class="cl-tag">3 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="5" name="n_samples_tested"> n_samples_tested provided <span class="cl-tag">5 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="4" name="n_samples_positive"> n_samples_positive provided <span class="cl-tag">4 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="3" name="pct_consistent"> pct_positive consistent with n values <span class="cl-tag">3 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="2" name="analyte_specific"> Mycotoxin analyte specificity reported <span class="cl-tag">2 pts</span></label>
+              <div id="cl-agg-fields" style="display:none">
+                <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="3" data-agg name="conc_min"> concentration_min present <span class="cl-tag">3 pts</span> <span style="font-size:.7rem;color:var(--text-muted,#888)">(aggregated)</span></label>
+                <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="3" data-agg name="conc_max"> concentration_max present <span class="cl-tag">3 pts</span> <span style="font-size:.7rem;color:var(--text-muted,#888)">(aggregated)</span></label>
+                <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="3" data-agg name="conc_sd">  concentration_sd present <span class="cl-tag">3 pts</span> <span style="font-size:.7rem;color:var(--text-muted,#888)">(aggregated)</span></label>
+              </div>
+              <label class="cl-row"><input type="checkbox" data-layer="d" data-pts="0" data-penalty="-5" name="pct_inconsistent"> <span style="color:#e05">pct_positive present but inconsistent with n values</span> <span class="cl-tag cl-tag-neg">&minus;5 pts</span></label>
+            </div>
+
+            <div class="cl-layer">
+              <div class="cl-layer-hdr">Layer E &mdash; Traceability &amp; Metadata <span class="cl-pts" id="pts-e">0 / 10</span></div>
+              <label class="cl-row"><input type="checkbox" data-layer="e" data-pts="4" name="doi_present"> DOI or alternative identifier present <span class="cl-tag">4 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="e" data-pts="2" name="title_present"> Study title present <span class="cl-tag">2 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="e" data-pts="2" name="authors_present"> Author list present <span class="cl-tag">2 pts</span></label>
+              <label class="cl-row"><input type="checkbox" data-layer="e" data-pts="2" name="submitter_contact"> Submitter contact on record <span class="cl-tag">2 pts</span></label>
+            </div>
+
+            <div style="margin-bottom:16px">
+              <div class="sect-label">Reviewer notes</div>
+              <textarea id="cl-notes" rows="3" style="width:100%;box-sizing:border-box;background:var(--surface2,rgba(255,255,255,.04));border:1px solid var(--border,rgba(255,255,255,.07));border-radius:4px;padding:8px 10px;font-size:.83rem;color:var(--text,#e8eae4);resize:vertical" placeholder="Optional &mdash; visible in audit log and to admin"></textarea>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+              <button type="button" class="btn btn-ghost" onclick="closeChecklist()">Cancel</button>
+              <button type="button" class="btn btn-primary" onclick="submitChecklist()">Submit review</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div><!-- /checklist-panel -->
+
+  </main>
+</div><!-- /app-layout -->
+
+<div id="toast-container"></div>
+
+<!-- Load order must match every other internal page exactly -->
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+<script>
+
+bootInternalPage({ requireAuth: false });
+
+const params    = new URLSearchParams(location.search);
+const studyId   = params.get('id');
+const msaNumber = params.get('msa');
+
+/* ── Tiny helpers (api.js already defines escHtml, statusBadge, formatDate, toast) ── */
+function fmt(v)       { return (v == null || v === '') ? '\u2014' : String(v); }
+function fmtN(v, dp)  { if (v == null) return '\u2014'; const n = parseFloat(v); return isNaN(n) ? '\u2014' : n.toFixed(dp ?? 4).replace(/\.?0+$/, ''); }
+function esc(s)       { return escHtml(String(s ?? '')); }
+function tr(l, v)     { return '<tr><td>' + esc(l) + '</td><td' + (v==='\u2014'?' class="dim"':'') + '>' + v + '</td></tr>'; }
+function trH(l, html) { return '<tr><td>' + esc(l) + '</td><td>' + html + '</td></tr>'; }
+
+function sampleHref(s) {
+  return s.accession_number
+    ? 'sample-detail.html?accession=' + encodeURIComponent(s.accession_number)
+    : 'sample-detail.html?id=' + encodeURIComponent(s.id);
+}
+
+/* ── Checklist prefill — derived from study data ─────────────────────────── */
+function deriveChecklist(study) {
+  const samples   = study.samples || [];
+  const allAnal   = samples.flatMap(s => s.analyses  || []);
+  const allRes    = allAnal.flatMap(a => a.results || []);
+  const isAgg     = study.result_type === 'aggregated';
+
+  // Layer A
+  const hasSamples          = samples.length > 0;
+  const samplesHaveAnalyses = hasSamples && samples.every(s => s.analyses && s.analyses.length > 0);
+  const analysesHaveResults = allAnal.length > 0 && allAnal.every(a => a.results && a.results.length > 0);
+  const noOrphanFk          = samplesHaveAnalyses && analysesHaveResults;
+
+  // Layer B — check across all analyses
+  const methodSpecified      = allAnal.some(a => a.method_id || a.method_other);
+  const lodPresent           = allRes.some(r => r.lod != null);
+  const loqPresent           = allRes.some(r => r.loq != null);
+  const extractionDescribed  = allAnal.some(a => a.extraction_solvent);
+  const recoveryReported     = allAnal.some(a => a.recovery_pct != null);
+  const institutionProvided  = allAnal.some(a => a.laboratory_name || a.lab_country);
+
+  // Layer C — check across all samples
+  const countryProvided      = samples.every(s => s.country_iso || s.country_name);
+  const subnationalProvided  = samples.some(s => s.region || s.district);
+  const collectionYear       = samples.every(s => s.collection_year != null);
+  const foodChainStage       = samples.every(s => s.food_chain_stage);
+  const commodityMatrix      = samples.every(s => s.commodity_id || s.commodity_name);
+
+  // Layer D
+  const concMean        = allRes.some(r => r.concentration_mean != null);
+  const unitSpecified   = allRes.some(r => r.unit);
+  const nTested         = allRes.some(r => r.n_samples_tested != null);
+  const nPositive       = allRes.some(r => r.n_samples_positive != null);
+  // pct_consistent: if both n_tested and pct_positive are present, check ratio consistency
+  const pctConsistent   = allRes.every(r => {
+    if (r.n_samples_tested == null || r.pct_positive == null) return true;
+    const expected = r.n_samples_tested > 0 ? (r.n_samples_positive / r.n_samples_tested) * 100 : 0;
+    return Math.abs(expected - r.pct_positive) < 2;
+  });
+  const pctInconsistent = allRes.some(r => {
+    if (r.n_samples_tested == null || r.pct_positive == null) return false;
+    const expected = r.n_samples_tested > 0 ? (r.n_samples_positive / r.n_samples_tested) * 100 : 0;
+    return Math.abs(expected - r.pct_positive) >= 2;
+  });
+  const analyteSpecific = allRes.some(r => r.toxin_id || r.toxin_abbreviation);
+  const concMin         = isAgg && allRes.some(r => r.concentration_min != null);
+  const concMax         = isAgg && allRes.some(r => r.concentration_max != null);
+  const concSd          = isAgg && allRes.some(r => r.concentration_sd  != null);
+
+  // Layer E
+  const doiPresent       = !!(study.doi);
+  const titlePresent     = !!(study.title);
+  const authorsPresent   = !!(study.authors && study.authors.length);
+  const submitterContact = !!(study.submitted_by);
+
+  return {
+    has_samples:           hasSamples,
+    samples_have_analyses: samplesHaveAnalyses,
+    analyses_have_results: analysesHaveResults,
+    no_orphan_fk:          noOrphanFk,
+    method_specified:      methodSpecified,
+    lod_present:           lodPresent,
+    loq_present:           loqPresent,
+    extraction_described:  extractionDescribed,
+    recovery_reported:     recoveryReported,
+    institution_provided:  institutionProvided,
+    country_provided:      countryProvided,
+    subnational_provided:  subnationalProvided,
+    collection_year:       collectionYear,
+    food_chain_stage:      foodChainStage,
+    commodity_matrix:      commodityMatrix,
+    conc_mean:             concMean,
+    unit_specified:        unitSpecified,
+    n_samples_tested:      nTested,
+    n_samples_positive:    nPositive,
+    pct_consistent:        pctConsistent,
+    pct_inconsistent:      pctInconsistent,
+    analyte_specific:      analyteSpecific,
+    conc_min:              concMin,
+    conc_max:              concMax,
+    conc_sd:               concSd,
+    doi_present:           doiPresent,
+    title_present:         titlePresent,
+    authors_present:       authorsPresent,
+    submitter_contact:     submitterContact,
+  };
+}
+
+function prefillChecklist(study) {
+  const state = deriveChecklist(study);
+  document.querySelectorAll('#cl-form input[type=checkbox]').forEach(cb => {
+    cb.checked = !!state[cb.name];
+  });
+  _score();
+}
+
+/* ── Checklist scoring ───────────────────────────────────────────────────── */
+let _isAgg = false;
+
+function openChecklist()  { document.getElementById('checklist-panel').style.display = ''; document.body.style.overflow = 'hidden'; }
+function closeChecklist() { document.getElementById('checklist-panel').style.display = 'none'; document.body.style.overflow = ''; }
+
+const LAYER_MAX = { a: 30, b: 20, c: 15, d: 25, e: 10 };
+
+function _score() {
+  const layers = { a:0, b:0, c:0, d:0, e:0 };
+  let penalty = 0;
+  document.querySelectorAll('#cl-form input[type=checkbox]').forEach(cb => {
+    if (!cb.checked) return;
+    layers[cb.dataset.layer] = (layers[cb.dataset.layer] || 0) + parseInt(cb.dataset.pts || 0);
+    penalty += parseInt(cb.dataset.penalty || 0);
+  });
+  // Cap each layer at its maximum so agg fields can't push Layer D over 25
+  Object.keys(layers).forEach(k => { layers[k] = Math.min(layers[k], LAYER_MAX[k]); });
+  if (_isAgg) {
+    ['conc_min','conc_max','conc_sd'].forEach(n => {
+      const cb = document.querySelector('#cl-form input[name="' + n + '"]');
+      if (cb && !cb.checked) penalty -= 8;
+    });
+  }
+  const total = Math.max(0, Object.values(layers).reduce((s,v) => s+v, 0) + penalty);
+  document.getElementById('cl-score').textContent = total;
+  document.getElementById('pts-a').textContent = layers.a + ' / 30';
+  document.getElementById('pts-b').textContent = layers.b + ' / 20';
+  document.getElementById('pts-c').textContent = layers.c + ' / 15';
+  document.getElementById('pts-d').textContent = layers.d + ' / 25';
+  document.getElementById('pts-e').textContent = layers.e + ' / 10';
+  const t = document.getElementById('cl-tier');
+  if      (total >= 90) { t.textContent = '\u2605 Gold';           t.style.color = '#f5c542'; }
+  else if (total >= 80) { t.textContent = '\u25c6 High Quality';   t.style.color = 'var(--lime,#a3e635)'; }
+  else if (total >= 60) { t.textContent = '\u25cf Acceptable';     t.style.color = 'var(--text,#e8eae4)'; }
+  else                  { t.textContent = '\u2715 Below threshold'; t.style.color = '#e05'; }
+  return { layers, penalty, total };
+}
+
+document.addEventListener('change', e => { if (e.target.closest('#cl-form')) _score(); });
+
+async function submitChecklist() {
+  const { layers, penalty, total } = _score();
+  const checklist = {};
+  document.querySelectorAll('#cl-form input[type=checkbox]').forEach(cb => { checklist[cb.name] = cb.checked; });
+  const body = {
+    layer_a_structure:    layers.a,
+    layer_b_method:       layers.b,
+    layer_c_sample:       layers.c,
+    layer_d_reporting:    layers.d,
+    layer_e_traceability: layers.e,
+    penalties: penalty !== 0 ? { score_adjustment: penalty } : {},
+    checklist,
+    flags: [],
+    notes: document.getElementById('cl-notes').value.trim() || undefined,
+  };
+  try {
+    await api('POST', '/studies/' + studyId + '/review', body);
+    closeChecklist();
+    toast('Review submitted', 'success');
+    setTimeout(() => { window.location.href = 'admin.html'; }, 1500);
+  } catch(e) { toast('Submit failed: ' + e.message, 'error'); }
+}
+
+async function doAdminOverride() {
+  const rationale = prompt('Admin override \u2014 enter rationale (required, logged in audit trail):');
+  if (!rationale) return;
+  const action = prompt('Type APPROVE or REJECT:');
+  if (!action) return;
+  try {
+    if (action.trim().toUpperCase() === 'APPROVE') {
+      await API.approveStudy(studyId, { rationale });
+      toast('Study override-approved', 'success');
+    } else if (action.trim().toUpperCase() === 'REJECT') {
+      await API.rejectStudy(studyId, { reviewer_notes: '[ADMIN OVERRIDE] ' + rationale });
+      toast('Study rejected', 'info');
+    } else { toast('Type APPROVE or REJECT', 'error'); return; }
+    setTimeout(() => { window.location.href = 'admin.html'; }, 1500);
+  } catch(e) { toast('Override failed: ' + e.message, 'error'); }
+}
+
+/* ── Samples summary table ───────────────────────────────────────────────── */
+function renderSamplesTable(samples) {
+  if (!samples.length) return '';
+  const rows = samples.map((s, i) => {
+    const acc = s.accession_number
+      ? '<a class="acc-link" href="' + sampleHref(s) + '">' + esc(s.accession_number) + '</a>'
+      : '<span class="acc-pending">Pending</span>';
+    return '<tr class="clickable" onclick="toggleSample(' + i + ')">' +
+      '<td style="color:var(--text-muted,#888);font-size:.72rem;font-weight:700;width:28px">' + (i+1) + '</td>' +
+      '<td>' + acc + '</td>' +
+      '<td>' + esc(fmt(s.country_name)) + '</td>' +
+      '<td>' + esc(fmt(s.commodity_name)) + '</td>' +
+      '<td>' + esc((s.food_chain_stage||'').replace(/_/g,' ')||'\u2014') + '</td>' +
+      '<td style="color:var(--text-muted,#888)">' + fmt(s.collection_year) + '</td>' +
+      '<td style="color:var(--text-muted,#888)">' + (s.analyses ? s.analyses.length : 0) + '</td>' +
+    '</tr>';
+  }).join('');
+  return '<table class="samples-table"><thead><tr>' +
+    '<th>#</th><th>Accession</th><th>Country</th><th>Commodity</th>' +
+    '<th>Chain stage</th><th>Year</th><th>Analyses</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+/* ── Results table ───────────────────────────────────────────────────────── */
+function renderResults(results) {
+  if (!results || !results.length)
+    return '<p style="font-size:.8rem;color:var(--text-muted,#888);margin:6px 0 0">No results recorded.</p>';
+  const rows = results.map(r => {
+    const toxin = esc((r.toxin_abbreviation||'') + (r.toxin_name ? ' \u2014 ' + r.toxin_name : ''));
+    return '<tr>' +
+      '<td class="hi">'  + toxin + '</td>' +
+      '<td class="hi">'  + esc(r.concentration_mean != null ? fmtN(r.concentration_mean) + '\u00a0' + (r.unit||'') : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.concentration_sd  != null ? fmtN(r.concentration_sd)  : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.concentration_min != null ? fmtN(r.concentration_min) : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.concentration_max != null ? fmtN(r.concentration_max) : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.n_samples_tested   != null ? r.n_samples_tested   : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.n_samples_positive != null ? r.n_samples_positive : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.lod != null ? fmtN(r.lod) : '\u2014') + '</td>' +
+      '<td class="dim">' + esc(r.loq != null ? fmtN(r.loq) : '\u2014') + '</td>' +
+    '</tr>';
+  }).join('');
+  return '<table class="results-table"><thead><tr>' +
+    '<th>Toxin</th><th>Mean</th><th>SD</th><th>Min</th><th>Max</th>' +
+    '<th>n tested</th><th>n positive</th><th>LOD</th><th>LOQ</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+/* ── Analysis block ──────────────────────────────────────────────────────── */
+function renderAnalysis(a, idx) {
+  const method = a.method_name ? esc(a.method_id + ' \u2014 ' + a.method_name) : esc(fmt(a.method_id));
+  const accred = a.is_accredited ? 'Yes' + (a.accreditation_body ? ' (' + a.accreditation_body + ')' : '') : 'No';
+  const crm    = a.crm_used     ? 'Yes' + (a.crm_name            ? ' (' + a.crm_name + ')'            : '') : 'No';
+  return '<div class="analysis-block">' +
+    '<span class="analysis-label">Analysis ' + (idx+1) + '</span>' +
+    '<table class="meta-table" style="margin-bottom:10px"><tbody>' +
+      tr('Method',      method) +
+      tr('Laboratory',  esc(fmt(a.laboratory_name))) +
+      tr('Lab country', esc(fmt(a.lab_country))) +
+      tr('Year',        esc(fmt(a.analysis_year))) +
+      tr('Recovery %',  esc(a.recovery_pct != null ? fmtN(a.recovery_pct, 1) : '\u2014')) +
+      tr('Accredited',  esc(accred)) +
+      tr('CRM',         esc(crm)) +
+      tr('Solvent',     esc(fmt(a.extraction_solvent))) +
+    '</tbody></table>' +
+    (a.notes ? '<div class="notes-block" style="margin-bottom:10px">' + esc(a.notes) + '</div>' : '') +
+    renderResults(a.results) +
+  '</div>';
+}
+
+/* ── Section helper ──────────────────────────────────────────────────────── */
+function section(title, rows) {
+  return '<div class="sect-label">' + title + '</div>' +
+    '<table class="meta-table" style="margin-bottom:6px"><tbody>' + rows + '</tbody></table>';
+}
+
+/* ── Sample expand card ──────────────────────────────────────────────────── */
+function renderSampleCard(samp, idx) {
+  const title   = esc(fmt(samp.country_name) + ' \u2014 ' + fmt(samp.commodity_name));
+  const stage   = (samp.food_chain_stage||'').replace(/_/g,' ');
+  const meta    = [stage, samp.collection_year].filter(Boolean).join(' \u00b7 ');
+  const accLink = samp.accession_number
+    ? '<a class="acc-link" href="' + sampleHref(samp) + '" onclick="event.stopPropagation()">' + esc(samp.accession_number) + '</a>'
+    : '<span class="acc-pending">Pending</span>';
+  const fungi = samp.fungal_species  && samp.fungal_species.length  ? esc(samp.fungal_species.join(', '))  : '\u2014';
+  const ncbi  = samp.ncbi_accessions && samp.ncbi_accessions.length ? esc(samp.ncbi_accessions.join(', ')) : '\u2014';
+  const analyses = (samp.analyses||[]).map((a,i) => renderAnalysis(a,i)).join('') ||
+    '<p style="font-size:.8rem;color:var(--text-muted,#888)">No analysis data.</p>';
+
+  return '<div class="sample-card" id="sc-' + idx + '">' +
+    '<div class="sc-hdr" onclick="toggleSample(' + idx + ')">' +
+      '<span class="sc-num">' + (idx+1) + '</span>' +
+      '<div class="sc-info">' +
+        '<div class="sc-title">' + title + '</div>' +
+        '<div class="sc-sub">' + esc(meta) + '</div>' +
+      '</div>' +
+      '<div style="margin-right:8px">' + accLink + '</div>' +
+      '<svg class="sc-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>' +
+    '</div>' +
+    '<div class="sc-body">' +
+      section('Location',
+        tr('Country',       esc(fmt(samp.country_name))) +
+        tr('Region',        esc(fmt(samp.region))) +
+        tr('District',      esc(fmt(samp.district))) +
+        tr('Latitude',      esc(samp.latitude  != null ? fmtN(samp.latitude,  6) : '\u2014')) +
+        tr('Longitude',     esc(samp.longitude != null ? fmtN(samp.longitude, 6) : '\u2014')) +
+        tr('Geo precision', esc((samp.geo_precision||'').replace(/_/g,' ')||'\u2014'))
+      ) +
+      section('Commodity &amp; chain stage',
+        tr('Commodity',    esc(fmt(samp.commodity_name))) +
+        tr('Detail',       esc(fmt(samp.commodity_detail))) +
+        tr('Chain stage',  esc((samp.food_chain_stage||'').replace(/_/g,' ')||'\u2014')) +
+        tr('Stage detail', esc(fmt(samp.food_chain_stage_other)))
+      ) +
+      section('Temporal',
+        tr('Collection year',   esc(fmt(samp.collection_year))) +
+        tr('Collection season', esc((samp.collection_season||'').replace(/_/g,' ')||'\u2014'))
+      ) +
+      section('Agronomic &amp; storage',
+        tr('Crop variety',   esc(fmt(samp.crop_variety))) +
+        tr('Prod. system',   esc((samp.production_system||'').replace(/_/g,' ')||'\u2014')) +
+        tr('Storage type',   esc((samp.storage_type||'').replace(/_/g,' ')||'\u2014')) +
+        tr('Storage detail', esc(fmt(samp.storage_type_other))) +
+        tr('Storage days',   esc(fmt(samp.storage_duration_days))) +
+        tr('Composite',      esc(samp.is_composite ? 'Yes (' + (samp.n_units_composited||'?') + ' units)' : 'No')) +
+        tr('Weight (g)',     esc(samp.sample_weight_g != null ? fmtN(samp.sample_weight_g,2) : '\u2014')) +
+        tr('Irrigation',     esc(samp.irrigation_used === true ? 'Yes' : samp.irrigation_used === false ? 'No' : '\u2014'))
+      ) +
+      section('Environmental',
+        tr('Moisture %',        esc(samp.moisture_content_pct != null ? fmtN(samp.moisture_content_pct,2) : '\u2014')) +
+        tr('Water activity',    esc(samp.water_activity       != null ? fmtN(samp.water_activity,3)       : '\u2014')) +
+        tr('Mean temp \u00b0C', esc(samp.mean_temp_c          != null ? fmtN(samp.mean_temp_c,1)          : '\u2014')) +
+        tr('Humidity %',        esc(samp.mean_humidity_pct    != null ? fmtN(samp.mean_humidity_pct,1)    : '\u2014'))
+      ) +
+      section('Biological / NCBI',
+        tr('Fungal species',  fungi) +
+        tr('NCBI accessions', ncbi)
+      ) +
+      (samp.notes ? '<div class="sect-label">Notes</div><div class="notes-block">' + esc(samp.notes) + '</div>' : '') +
+      '<div class="sect-label">Analysis &amp; results</div>' + analyses +
+    '</div>' +
+  '</div>';
+}
+
+function toggleSample(i) {
+  const card = document.getElementById('sc-' + i);
+  const body = card.querySelector('.sc-body');
+  const chev = card.querySelector('.sc-chev');
+  const open = body.style.display === 'block';
+  body.style.display = open ? 'none' : 'block';
+  chev.style.transform = open ? '' : 'rotate(180deg)';
+}
+function expandAll()   { document.querySelectorAll('.sample-card').forEach((c,i) => { c.querySelector('.sc-body').style.display='block';  c.querySelector('.sc-chev').style.transform='rotate(180deg)'; }); }
+function collapseAll() { document.querySelectorAll('.sample-card').forEach(c =>     { c.querySelector('.sc-body').style.display='none';   c.querySelector('.sc-chev').style.transform=''; }); }
+
+/* ── Quality card (public view) ──────────────────────────────────────────── */
+function renderQualityCard(study) {
+  if (study.status !== 'approved' || study.final_score == null) return;
+  const score = parseFloat(study.final_score);
+  let icon, cls, label;
+  if      (score >= 90) { icon = '\u2605'; cls = 'tier-gold';  label = 'Gold'; }
+  else if (score >= 80) { icon = '\u25c6'; cls = 'tier-high';  label = 'High Quality'; }
+  else if (score >= 60) { icon = '\u25cf'; cls = 'tier-ok';    label = 'Acceptable'; }
+  else return; // below threshold — don't show card
+  document.getElementById('sd-quality-card').style.display = '';
+  document.getElementById('sq-tier-icon').innerHTML = '<span class="' + cls + '" style="font-size:1.1rem">' + icon + '</span>';
+  document.getElementById('sq-score').textContent   = Math.round(score);
+  document.getElementById('sq-tier-label').className = cls;
+  document.getElementById('sq-tier-label').textContent = label;
+  if (study.review_count) {
+    document.getElementById('sq-reviews').textContent = 'Based on ' + study.review_count + ' review' + (study.review_count > 1 ? 's' : '');
+  }
+}
+
+/* ── Load & render ───────────────────────────────────────────────────────── */
+async function loadDetail() {
+  if (!studyId && !msaNumber) {
+    document.getElementById('loading-wrap').innerHTML = '<p style="color:var(--text-muted,#888)">No study reference in URL.</p>';
+    return;
+  }
+  try {
+    const study = msaNumber
+      ? await API.getStudyDetailByMsa(msaNumber)
+      : await API.getStudyDetail(studyId);
+
+    document.title = 'MycoToxAtlas \u2014 ' + study.title;
+
+    /* Header */
+    document.getElementById('sd-title').textContent = study.title;
+    document.getElementById('bc-title').textContent = study.title;
+    document.getElementById('rb-title').textContent = study.title;
+    document.getElementById('sd-status').innerHTML  = statusBadge(study.status);
+    document.getElementById('rb-status').innerHTML  = statusBadge(study.status);
+    document.getElementById('sd-sub').textContent   = [
+      (study.source_type||'').replace(/_/g,' '),
+      study.year || '',
+      study.journal || ''
+    ].filter(Boolean).join(' \u00b7 ');
+
+    if (study.msa_number) {
+      document.getElementById('sd-msa').innerHTML =
+        '<a class="acc-link" href="study-detail.html?msa=' + encodeURIComponent(study.msa_number) + '">' +
+          esc(study.msa_number) + '</a>';
+      document.getElementById('msa-badge').textContent = study.msa_number;
+      document.getElementById('api-snippet').textContent = 'GET /api/v1/public/studies/' + study.msa_number;
+    }
+
+    /* Study meta */
+    document.getElementById('sd-meta').innerHTML =
+      tr('Source type',      esc((study.source_type||'').replace(/_/g,' ')||'\u2014')) +
+      tr('Year',             esc(study.year || '\u2014')) +
+      tr('Result type',      esc(study.result_type || '\u2014')) +
+      tr('Samples declared', esc(String(study.n_samples_declared || '\u2014'))) +
+      tr('Journal',          esc(study.journal || '\u2014')) +
+      trH('DOI', study.doi
+        ? '<a href="https://doi.org/' + encodeURIComponent(study.doi) + '" target="_blank" rel="noreferrer" style="color:var(--lime,#a3e635)">' + esc(study.doi) + '</a>'
+        : '\u2014') +
+      trH('Status', statusBadge(study.status));
+
+    if (study.authors && study.authors.length) {
+      document.getElementById('sd-authors-wrap').style.display = '';
+      document.getElementById('sd-authors').textContent = study.authors.join(', ');
+    }
+    if (study.reviewer_notes) {
+      document.getElementById('sd-notes-wrap').style.display = '';
+      document.getElementById('sd-notes').textContent = study.reviewer_notes;
+    }
+    if (study.is_embargoed) {
+      document.getElementById('sd-embargo-card').style.display = '';
+      const embargoUntil = study.embargo_until ? formatDate(study.embargo_until) : 'an unspecified future date';
+      const reason = study.embargo_reason ? '<div style="margin-top:6px"><strong style="color:var(--text,#e8eae4)">Reason:</strong> ' + esc(study.embargo_reason) + '</div>' : '';
+      document.getElementById('sd-embargo-text').innerHTML =
+        '<div>This study is hidden from public browse, search, analytics, exports, and API access until ' + esc(embargoUntil) + '.</div>' +
+        reason;
+    }
+
+    /* Quality card (non-reviewers) */
+    renderQualityCard(study);
+
+    /* Submitter */
+    document.getElementById('sd-submitter').innerHTML =
+      tr('Name',        esc(study.submitted_by_name        || '\u2014')) +
+      tr('Institution', esc(study.submitted_by_institution || '\u2014'));
+
+    /* External links */
+    if (study.doi) {
+      document.getElementById('sd-links-card').style.display = '';
+      document.getElementById('sd-links').innerHTML =
+        '<a href="https://doi.org/' + encodeURIComponent(study.doi) + '" target="_blank" rel="noreferrer" style="color:var(--lime,#a3e635);text-decoration:none">' +
+          'DOI: ' + esc(study.doi) + ' \u2197</a>';
+    }
+
+    /* Record info */
+    document.getElementById('sd-record-info').innerHTML =
+      tr('Submitted', formatDate(study.created_at)) +
+      tr('Reviewed',  formatDate(study.reviewed_at));
+
+    /* Samples */
+    const samples = study.samples || [];
+    document.getElementById('sd-samples-hdr').textContent =
+      'Samples (' + samples.length +
+      (study.n_samples_declared ? ' of ' + study.n_samples_declared + ' declared' : '') + ')';
+    document.getElementById('sd-samples-table').innerHTML = renderSamplesTable(samples);
+    document.getElementById('sd-samples').innerHTML = samples.length
+      ? samples.map(renderSampleCard).join('')
+      : '<p style="font-size:.83rem;color:var(--text-muted,#888)">No samples found.</p>';
+
+    /* ── Role-gated review controls ── */
+    const user       = Auth.getUser();
+    const isReviewer = user && ['reviewer','admin','superadmin'].includes(user.role);
+    const reviewOpen = ['under_review','adjudication'].includes(study.status);
+
+    if (isReviewer && reviewOpen) {
+      /* Show review bar and bottom actions */
+      document.getElementById('review-bar').style.display     = '';
+      document.getElementById('bottom-actions').style.display = 'flex';
+
+      /* Admin override button — admins only */
+      if (['admin','superadmin'].includes(user.role)) {
+        document.getElementById('rb-admin-override').style.display = '';
+      }
+
+      /* Aggregated setup */
+      _isAgg = (study.result_type === 'aggregated');
+      if (_isAgg) {
+        document.getElementById('cl-agg-warn').style.display   = '';
+        document.getElementById('cl-agg-fields').style.display = '';
+      }
+
+      /* Prefill checklist from actual study data */
+      prefillChecklist(study);
+
+    } else {
+      /* Everyone else: hide checklist entirely — already display:none, just make sure */
+      document.getElementById('checklist-panel').remove();
+    }
+
+    document.getElementById('loading-wrap').style.display = 'none';
+    document.getElementById('detail-wrap').style.display  = '';
+
+  } catch(e) {
+    document.getElementById('loading-wrap').innerHTML =
+      '<div class="card" style="color:#e24b4a;font-size:.84rem">Failed to load study: ' + esc(e.message) + '</div>';
+  }
+}
+
+loadDetail();
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>MycoToxAtlas &mdash; Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <meta name="theme-color" content="#0c1d10">
+  <script>document.documentElement.className=localStorage.getItem('mta_theme')||'dark';</script>
+  <style>
+    /* ── Dashboard-specific layout ───────────────────────────── */
+    .dash-section-title {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted, #888);
+      margin: 28px 0 10px;
+    }
+    .dash-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .dash-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .dash-grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .dash-grid-3, .dash-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Toxin exceedance bars ───────────────────────────────── */
+    .exceed-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .exceed-label {
+      font-size: .8rem;
+      color: var(--text-muted, #888);
+      width: 90px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exceed-track {
+      flex: 1;
+      background: var(--surface2, rgba(255,255,255,.06));
+      border-radius: 3px;
+      height: 8px;
+    }
+    .exceed-fill {
+      height: 8px;
+      border-radius: 3px;
+      transition: width .4s ease;
+    }
+    .exceed-fill.high   { background: #e24b4a; }
+    .exceed-fill.medium { background: #ef9f27; }
+    .exceed-fill.low    { background: #639922; }
+    .exceed-pct {
+      font-size: .78rem;
+      color: var(--text-muted, #888);
+      width: 34px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Leaderboard ─────────────────────────────────────────── */
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border, rgba(255,255,255,.07));
+    }
+    .lb-rank {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--text-muted, #888);
+      width: 20px;
+      text-align: center;
+    }
+    .lb-rank.gold   { color: #f5c542; }
+    .lb-rank.silver { color: #aab0b8; }
+    .lb-rank.bronze { color: #cd7f32; }
+    .lb-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--lime, #a3e635);
+      color: #071009;
+      font-size: .7rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .lb-name { flex: 1; font-size: .82rem; }
+    .lb-count { font-size: .78rem; color: var(--text-muted, #888); }
+
+    /* ── Regulatory limits table ─────────────────────────────── */
+    .reg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .78rem;
+    }
+    .reg-table th {
+      text-align: left;
+      padding: 4px 8px;
+      color: var(--text-muted, #888);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border, rgba(255,255,255,.07));
+    }
+    .reg-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border, rgba(255,255,255,.05));
+    }
+    .reg-table tr:last-child td { border-bottom: none; }
+
+    /* ── Recent activity ─────────────────────────────────────── */
+    .activity-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border, rgba(255,255,255,.07));
+    }
+    .activity-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .activity-dot.approved { background: #639922; }
+    .activity-dot.pending  { background: #ef9f27; }
+    .activity-dot.rejected { background: #e24b4a; }
+    .activity-dot.draft    { background: #888; }
+    .activity-text { font-size: .8rem; line-height: 1.4; }
+    .activity-time { font-size: .7rem; color: var(--text-muted, #888); margin-top: 2px; }
+
+    /* ── Empty / error states ────────────────────────────────── */
+    .dash-empty {
+      padding: 24px 0;
+      text-align: center;
+      color: var(--text-muted, #888);
+      font-size: .82rem;
+    }
+    .dash-error {
+      padding: 12px;
+      background: rgba(226,75,74,.12);
+      border-radius: 6px;
+      font-size: .8rem;
+      color: #e24b4a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="app-layout">
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html">
+      <img src="logo.svg" width="28" height="28" alt="MycoToxAtlas &mdash; go to homepage">
+      <span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span>
+    </a>
+    <nav class="topbar-nav"></nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+
+  <nav class="sidebar" id="app-nav"></nav>
+
+  <main class="main" id="main">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle" id="dash-greeting">Overview of the MycoToxAtlas surveillance platform</p>
+    </div>
+
+    <!-- ── Platform stats ── -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Approved Studies</div>
+        <div class="stat-value" id="s-studies">&mdash;</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Samples</div>
+        <div class="stat-value" id="s-samples">&mdash;</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label">Results</div>
+        <div class="stat-value" id="s-results">&mdash;</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Countries</div>
+        <div class="stat-value" id="s-countries">&mdash;</div>
+      </div>
+    </div>
+
+    <!-- ── Quick actions + My submissions ── -->
+    <div class="dash-grid-2">
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="submit.html"  class="btn btn-primary"   style="justify-content:center;">+ Submit Data</a>
+          <a href="studies.html" class="btn btn-secondary" style="justify-content:center;">My Studies</a>
+          <a href="explore.html" class="btn btn-secondary" style="justify-content:center;">Explore Data</a>
+          <a href="map.html"     class="btn btn-secondary" style="justify-content:center;">Regulatory Map</a>
+        </div>
+      </div>
+      <section class="card" id="api-key-section">
+        <h3 class="card-title">API Access</h3>
+        <div id="api-key-status">
+          <p class="dash-empty">Get a key to unlock higher limits and exports.</p>
+        </div>
+        <a href="api-access.html" class="btn btn-primary" style="justify-content:center;">Get API Access</a>
+      </section>
+      <div class="card">
+        <div class="card-title">My Submissions</div>
+        <div id="my-studies-summary">
+          <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Toxin exceedance + Leaderboard ── -->
+    <div class="dash-section-title">Surveillance overview</div>
+    <div class="dash-grid-2">
+      <div class="card">
+        <div class="card-title">Exceedance by toxin
+          <span id="exceed-scope" style="font-size:.7rem;font-weight:400;color:var(--text-muted);margin-left:6px;">— loading</span>
+        </div>
+        <div id="exceed-chart">
+          <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top contributors</div>
+        <div id="leaderboard-panel">
+          <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Recent activity + Regulatory limits ── -->
+    <div class="dash-grid-2">
+      <div class="card">
+        <div class="card-title">Recent studies</div>
+        <div id="recent-activity">
+          <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Regulatory limits (sample)
+          <a href="map.html" style="font-size:.7rem;font-weight:400;color:var(--lime,#a3e635);margin-left:6px;text-decoration:none;">View all &rarr;</a>
+        </div>
+        <div id="reg-limits-panel">
+          <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!--
+  LOAD ORDER FIX:
+  api.js MUST come first — it defines Auth, API, API_BASE, statusBadge.
+  shell.js + nav.js set up chrome (sidebar, theme toggle, user chip).
+  internal-app.js and pwa.js are enhancements — dashboard.js no longer
+  hard-exits if they haven't run yet.
+-->
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<!-- <script src="js/announcement-banner.js"></script>  after nav.js -->
+<script src="js/internal-app.js"></script>
+<script src="js/main.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MycoToxAtlas &mdash; Admin Panel</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>document.documentElement.className = localStorage.getItem('mta_theme') || 'dark';</script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden><span>You are offline.</span></div>
+
+<div class="app-layout">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html">
+      <img src="logo.svg" width="28" height="28" alt="MycoToxAtlas &mdash; go to homepage">
+      <span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span>
+    </a>
+    <nav class="topbar-nav" aria-label="Primary">
+      <a class="topbar-nav-link" href="dashboard.html">Dashboard</a>
+      <a class="topbar-nav-link" href="explore.html">Explore</a>
+      <a class="topbar-nav-link" href="map.html">Regulations</a>
+      <a class="topbar-nav-link" href="submit.html">Submit</a>
+    </nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+
+  <!-- Sidebar (populated by nav.js) -->
+  <nav class="sidebar" id="app-nav" aria-label="Sidebar"></nav>
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="page-title">Admin Panel</h1>
+        <p class="page-subtitle" id="admin-role-sub">Moderation, users, data, and content management</p>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+
+      <button class="admin-tab active" role="tab" aria-selected="true"  aria-controls="tab-queue"
+              onclick="switchTab('queue')" id="atab-queue">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20,6 9,17 4,12"/></svg>
+        <span>Moderation Queue</span>
+        <span id="queue-badge" class="badge badge-amber admin-tab-badge"></span>
+      </button>
+
+      <button class="admin-tab admin-only-tab" role="tab" aria-selected="false" aria-controls="tab-users"
+              onclick="switchTab('users')" id="atab-users">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Users</span>
+      </button>
+
+      <button class="admin-tab admin-only-tab" role="tab" aria-selected="false" aria-controls="tab-studies"
+              onclick="switchTab('studies')" id="atab-studies">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        <span>Studies</span>
+      </button>
+
+      <button class="admin-tab admin-only-tab" role="tab" aria-selected="false" aria-controls="tab-limits"
+              onclick="switchTab('limits')" id="atab-limits">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+        <span>Regulatory Limits</span>
+      </button>
+
+      <button class="admin-tab admin-only-tab" role="tab" aria-selected="false" aria-controls="tab-newsletters"
+              onclick="switchTab('newsletters')" id="atab-newsletters">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>News Briefs</span>
+      </button>
+
+      <button class="admin-tab admin-only-tab" role="tab" aria-selected="false" aria-controls="tab-ads" hidden
+              onclick="switchTab('ads')" id="atab-ads">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/></svg>
+        <span>Ads &amp; Media</span>
+      </button>
+
+      <button class="admin-tab admin-only-tab" role="tab" aria-selected="false" aria-controls="tab-collaborators" hidden
+              onclick="switchTab('collaborators')" id="atab-collaborators">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Collaborators</span>
+      </button>
+
+    </div><!-- /admin-tabs -->
+
+    <!-- ══ MODERATION QUEUE ══════════════════════════════════════ -->
+    <div id="tab-queue" class="admin-panel active" role="tabpanel" aria-labelledby="atab-queue">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20,6 9,17 4,12"/></svg>
+            Pending Studies
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadQueue()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,4 23,11 16,11"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 11"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="queue-list"><div class="loading"><div class="spinner"></div>Loading&hellip;</div></div>
+      </div>
+    </div>
+
+    <!-- ══ USERS ═════════════════════════════════════════════════ -->
+    <div id="tab-users" class="admin-panel" role="tabpanel" aria-labelledby="atab-users">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            All Users
+          </div>
+          <div class="admin-search-wrap">
+            <input type="search" id="user-search" placeholder="Filter by name or email&hellip;" class="admin-search-input" oninput="filterUsers(this.value)">
+          </div>
+        </div>
+        <div id="users-list"><div class="loading"><div class="spinner"></div>Loading&hellip;</div></div>
+      </div>
+    </div>
+
+    <!-- ══ STUDIES ════════════════════════════════════════════════ -->
+    <div id="tab-studies" class="admin-panel" role="tabpanel" aria-labelledby="atab-studies">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            All Studies
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="studies-status-filter" class="btn btn-ghost btn-sm" onchange="loadAllStudies()">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="under_review">In Review</option>
+              <option value="adjudication">Adjudication</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="flagged">Flagged</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="loadAllStudies()">Refresh</button>
+          </div>
+        </div>
+        <div id="all-studies-list"><div class="loading"><div class="spinner"></div>Loading&hellip;</div></div>
+      </div>
+    </div>
+
+    <!-- ══ REGULATORY LIMITS ══════════════════════════════════════ -->
+    <div id="tab-limits" class="admin-panel" role="tabpanel" aria-labelledby="atab-limits">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+            Regulatory Limits
+          </div>
+          <button class="btn btn-primary btn-sm" id="limit-add-btn" onclick="showLimitEditor()" style="display:none">+ Add Limit</button>
+        </div>
+        <div id="limit-editor" class="card" style="display:none;margin-bottom:16px;background:var(--surface2)">
+          <div class="card-title" id="limit-editor-title">New Regulatory Limit</div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Country</label><select id="limit-country"></select></div>
+            <div class="form-group"><label>Toxin <span class="req">*</span></label><select id="limit-toxin"></select></div>
+            <div class="form-group"><label>Commodity</label><select id="limit-commodity"></select></div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Limit type <span class="req">*</span></label>
+              <select id="limit-type"><option value="maximum_level">Maximum level</option><option value="guidance_level">Guidance level</option><option value="action_level">Action level</option><option value="tolerable_limit">Tolerable limit</option></select>
+            </div>
+            <div class="form-group"><label>Population group</label>
+              <select id="limit-population"><option value="general">General</option><option value="infants">Infants</option><option value="children">Children</option><option value="adults">Adults</option><option value="pregnant_women">Pregnant women</option><option value="livestock">Livestock</option></select>
+            </div>
+            <div class="form-group"><label>Unit</label>
+              <select id="limit-unit"><option value="ug_per_kg">µg/kg</option><option value="mg_per_kg">mg/kg</option><option value="ng_per_g">ng/g</option><option value="ng_per_ml">ng/mL</option><option value="ug_per_L">µg/L</option></select>
+            </div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Limit value <span class="req">*</span></label><input type="number" id="limit-value" min="0.0001" step="0.0001" placeholder="e.g. 10"></div>
+            <div class="form-group"><label>Effective date</label><input type="date" id="limit-effective-date"></div>
+            <div style="padding-top:28px"><label class="checkbox-group"><input type="checkbox" id="limit-is-codex"><span>Codex benchmark</span></label></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Source document</label><input type="text" id="limit-source-document" placeholder="Official gazette or Codex ref"></div>
+            <div class="form-group"><label>Notes</label><input type="text" id="limit-notes" placeholder="Optional notes"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="saveLimit()">Save Limit</button>
+            <button class="btn btn-ghost" onclick="cancelLimitEditor()">Cancel</button>
+          </div>
+        </div>
+        <div id="limits-list"><div class="loading"><div class="spinner"></div>Loading&hellip;</div></div>
+      </div>
+    </div>
+
+    <!-- ══ NEWS BRIEFS ════════════════════════════════════════════ -->
+    <div id="tab-newsletters" class="admin-panel" role="tabpanel" aria-labelledby="atab-newsletters">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            News Briefs
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showNlEditor()">+ New Brief</button>
+        </div>
+        <div id="newsletters-list"><div class="loading"><div class="spinner"></div>Loading&hellip;</div></div>
+      </div>
+      <div id="nl-editor" class="card" style="display:none;margin-top:16px">
+        <div class="card-title" id="nl-editor-title">New News Brief</div>
+        <div class="form-group"><label>Title <span class="req">*</span></label><input type="text" id="nl-title" placeholder="e.g. MycoToxAtlas Update &mdash; April 2026"></div>
+        <div class="form-group"><label>Summary <span class="req">*</span></label><textarea id="nl-summary" rows="2" placeholder="Short description shown on the homepage card"></textarea></div>
+        <div class="form-group"><label>Body (HTML supported) <span class="req">*</span></label><textarea id="nl-body" rows="10" style="font-family:monospace;font-size:.82rem" placeholder="&lt;p&gt;Dear researchers,&lt;/p&gt;&#10;&lt;p&gt;...&lt;/p&gt;"></textarea></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-secondary" onclick="saveNl(false)">Save Draft</button>
+          <button class="btn btn-success" onclick="saveNl(true)">Publish to Homepage</button>
+          <button class="btn btn-ghost" onclick="cancelNlEditor()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ADS & MEDIA ════════════════════════════════════════════ -->
+    <div id="tab-ads" class="admin-panel" role="tabpanel" aria-labelledby="atab-ads" hidden>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/></svg>
+            Homepage Ads &amp; Media Slots
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadHomepageEditor()">Reload</button>
+        </div>
+        <p class="text-muted" style="font-size:.84rem;margin-bottom:20px">
+          These slots appear on the public homepage. Leave blank to hide a slot. 
+          Publishing saves immediately and updates the live homepage.
+        </p>
+
+        <div class="admin-section-label">Primary Billboard</div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Title</label><input type="text" id="hp-ad-hero-title" placeholder="Homepage billboard title"></div>
+          <div class="form-group"><label>Link URL</label><input type="text" id="hp-ad-hero-link" placeholder="https://example.org/campaign"></div>
+        </div>
+        <div class="form-group"><label>Media label</label><input type="text" id="hp-ad-hero-media" placeholder="Media label shown in slot"></div>
+        <div class="form-group"><label>Description</label><textarea id="hp-ad-hero-body" rows="2" placeholder="Short message for the main homepage campaign"></textarea></div>
+
+        <div class="admin-section-label" style="margin-top:24px">Sidebar Feature</div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Title</label><input type="text" id="hp-ad-sidebar-title" placeholder="Sidebar feature title"></div>
+          <div class="form-group"><label>Link URL</label><input type="text" id="hp-ad-sidebar-link" placeholder="https://example.org/sidebar"></div>
+        </div>
+        <div class="form-group"><label>Media label</label><input type="text" id="hp-ad-sidebar-media" placeholder="Sidebar media label"></div>
+        <div class="form-group"><label>Description</label><textarea id="hp-ad-sidebar-body" rows="2" placeholder="Short message for the secondary campaign"></textarea></div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-primary" onclick="saveHomepageContent()">Save &amp; Publish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COLLABORATORS ══════════════════════════════════════════ -->
+    <div id="tab-collaborators" class="admin-panel" role="tabpanel" aria-labelledby="atab-collaborators" hidden>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Collaborators &amp; Partners
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addCollaboratorRow()">+ Add Collaborator</button>
+        </div>
+        <p class="text-muted" style="font-size:.84rem;margin-bottom:16px">
+          Adding at least one collaborator will show the partner section on the public homepage.
+          Logo URL is optional — if blank, the name is shown as text.
+        </p>
+        <div id="hp-collaborators-list" style="display:flex;flex-direction:column;gap:12px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-primary" onclick="saveHomepageContent()">Save &amp; Publish</button>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</div><!-- /app-layout -->
+
+<!-- Accession modal -->
+<div id="acc-modal" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;max-width:480px;width:90%;box-shadow:var(--shadow);max-height:80vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7ec850" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+      <h3 style="margin:0;font-size:1.05rem">Study Approved</h3>
+    </div>
+    <p class="text-muted" style="font-size:.84rem;margin-bottom:14px">MTA accession numbers assigned to all samples:</p>
+    <div id="acc-modal-body" style="margin-bottom:18px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="copyAccessions()">Copy All</button>
+      <button class="btn btn-primary" onclick="closeAccModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</body>
+</html>

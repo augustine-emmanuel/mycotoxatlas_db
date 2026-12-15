@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MycoToxAtlas — Explore Data</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MycoToxAtlas">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <meta name="theme-color" content="#0c1d10">
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden><span id="offline-msg">You are offline.</span><span id="queue-count" class="queue-count-badge"></span></div>
+
+<div class="app-layout">
+    <!-- Topbar -->
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html">
+      <img src="logo.svg" width="30" height="30" alt="MycoToxAtlas" style="display:block;flex-shrink:0;">
+      <span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span>
+    </a>
+
+    <nav class="topbar-nav">
+      <a class="topbar-nav-link" href="index.html">Home</a>
+      <a class="topbar-nav-link" href="dashboard.html">Dashboard</a>
+      <a class="topbar-nav-link" href="submit.html">Submit Data</a>
+      <a class="topbar-nav-link active" href="explore.html">Explore</a>
+      <a class="topbar-nav-link" href="about.html">About</a>
+      <a class="topbar-nav-link" href="contact.html">Contact</a>
+    </nav>
+
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+  <nav class="sidebar" id="app-nav"></nav>
+
+  <main class="main" id="main">
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="page-title">Explore Data</h1>
+        <p class="page-subtitle" id="result-count" aria-live="polite">Loading records&hellip;</p>
+      </div>
+      <button class="btn btn-secondary" id="export-csv-btn" onclick="exportCSV()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="card" style="padding:16px;margin-bottom:20px;">
+      <div class="filters-bar" style="margin-bottom:0;">
+        <select id="f-country" onchange="applyFiltersDebounced()">
+          <option value="">All Countries</option>
+        </select>
+        <select id="f-toxin" onchange="applyFiltersDebounced()">
+          <option value="">All Toxins</option>
+        </select>
+        <select id="f-commodity" onchange="applyFiltersDebounced()">
+          <option value="">All Commodities</option>
+        </select>
+        <select id="f-stage" onchange="applyFiltersDebounced()">
+          <option value="">All Stages</option>
+          <option value="pre_harvest">Pre-harvest</option>
+          <option value="at_harvest">At harvest</option>
+          <option value="storage">Storage</option>
+          <option value="processing">Processing</option>
+          <option value="retail">Retail</option>
+          <option value="consumer">Consumer</option>
+        </select>
+        <select id="f-exceedance" onchange="applyFiltersDebounced()">
+          <option value="">Any Compliance</option>
+          <option value="exceeds_national">Exceeds National Limit</option>
+          <option value="exceeds_codex">Exceeds Codex Limit</option>
+          <option value="compliant">Compliant</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" style="padding:0;">
+      <p class="table-scroll-hint" aria-hidden="true">← Scroll to see all columns →</p>
+      <div id="results-table-wrap">
+        <div class="loading"><div class="spinner"></div>Loading results…</div>
+      </div>
+
+      <!-- Pagination -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--border);">
+        <div style="font-size:.8rem;color:var(--text-dim);" id="page-info">Page 1</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="prevPage()" id="btn-prev" disabled>← Prev</button>
+          <button class="btn btn-ghost btn-sm" onclick="nextPage()" id="btn-next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail panel -->
+    <div id="detail-panel" class="card hidden" style="margin-top:20px;">
+      <div class="card-header">
+        <div class="card-title">Record Detail</div>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('detail-panel').classList.add('hidden')">✕ Close</button>
+      </div>
+      <div id="detail-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast-container"></div>
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/explore-map.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+
+</body>
+</html>
+
+
+

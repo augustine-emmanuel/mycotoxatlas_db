@@ -1,0 +1,33 @@
+{
+  "ads": [
+    {
+      "slot": "hero",
+      "title": "ACEMFS SERVICES",
+      "body": "ACEMFS laboratories provide the tools and expertise needed by academics, researchers, regulatory agencies, food industries, and postgraduate students.\nOffers MTech and PhD in Food Safety, Molecular Biology & Bioinformatics.",
+      "image_url": "https://i.im.ge/eGT9up/acemf--ad.png",
+      "media_label": "",
+      "href": "https://acemfs.futminna.edu.ng/"
+    },
+    {
+      "slot": "sidebar",
+      "title": "Build",
+      "body": "jkjafjksa",
+      "image_url": "https://i.im.ge/eGQWNq/ACEMFS_BUILDING.jpg",
+      "media_label": "",
+      "href": "https://acemfs.futminna.edu.ng"
+    }
+  ],
+  "collaborators": [
+    {
+      "name": "ACEMFS",
+      "href": "https://acemfs.futminna.edu.ng",
+      "image_url": "https://i.im.ge/eBKgpY/ACEMFS.jpg"
+    },
+    {
+      "name": "FUTMINNA",
+      "href": "https://futminna.edu.ng",
+      "image_url": "https://i.im.ge/eBKcCM/FUTMINNA.png"
+      
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MycoToxAtlas &mdash; Sample Detail</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>document.documentElement.className=localStorage.getItem("mta_theme")||"dark"</script>
+  <style>
+    .sd-sect{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;}
+    .sd-sect-hdr{padding:11px 16px;font-size:.82rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;background:var(--surface2);border-bottom:1px solid var(--border);}
+    .sd-sect-body{padding:16px;}
+    .kv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+    .kv-item{display:flex;flex-direction:column;gap:2px;}
+    .kv-label{font-size:.71rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;}
+    .kv-value{font-size:.85rem;color:var(--text);}
+    .kv-value.dim{color:var(--text-muted);}
+    .kv-value.mono{font-family:var(--font-mono,monospace);color:var(--lime);}
+    .analysis-block{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:12px 14px;margin-bottom:8px;}
+    .result-row{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:6px;}
+    .result-toxin{font-size:.87rem;font-weight:700;color:var(--text);margin-bottom:7px;}
+    .result-stats{display:flex;gap:8px;flex-wrap:wrap;}
+    .rstat{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:4px 9px;display:flex;flex-direction:column;gap:1px;}
+    .rstat-lbl{font-size:.67rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;}
+    .rstat-val{font-size:.83rem;font-weight:700;color:var(--lime);font-family:var(--font-mono,monospace);}
+    .rstat-val.normal{color:var(--text);}
+    .sub-lbl{font-size:.71rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
+    .hr{height:1px;background:var(--border);margin:12px 0;}
+    .link-chip{display:inline-flex;align-items:center;gap:8px;background:var(--lime-glow);border:1px solid rgba(126,200,80,.3);border-radius:7px;padding:6px 12px;text-decoration:none;}
+    .link-chip:hover{transform:translateY(-1px);}
+  </style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="app-layout">
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html"><img src="logo.svg" width="28" height="28" alt="MycoToxAtlas"><span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span></a>
+    <nav class="topbar-nav">
+      <a class="topbar-nav-link" href="dashboard.html">Dashboard</a>
+      <a class="topbar-nav-link" href="admin.html">Admin</a>
+      <a class="topbar-nav-link" href="studies.html">My Studies</a>
+    </nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+  <nav class="sidebar" id="app-nav"></nav>
+
+  <main class="main" id="main">
+    <div id="loading-wrap" style="padding:60px 20px;text-align:center;">
+      <div class="loading"><div class="spinner"></div>Loading sample&hellip;</div>
+    </div>
+
+    <div id="detail-wrap" style="display:none;">
+      <div style="margin-bottom:18px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <h1 class="page-title" id="sample-title" style="margin:0;flex:1;"></h1>
+          <span id="sample-status"></span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <a href="#" class="link-chip" id="sample-acc-link" style="display:none;">
+            <span style="font-size:.72rem;font-weight:700;color:var(--text-dim);">MTA</span>
+            <span id="sample-acc" style="font-family:var(--font-mono,monospace);font-weight:700;color:var(--lime);font-size:.9rem;"></span>
+          </a>
+          <a href="#" class="link-chip" id="sample-msa-link" style="display:none;">
+            <span style="font-size:.72rem;font-weight:700;color:var(--text-dim);">MSA</span>
+            <span id="sample-msa" style="font-family:var(--font-mono,monospace);font-weight:700;color:var(--lime);font-size:.9rem;"></span>
+          </a>
+        </div>
+        <p id="sample-sub" class="page-subtitle" style="margin:0;"></p>
+      </div>
+
+      <div class="api-access-strip">
+        <span class="badge badge-msa" id="mta-badge"></span>
+        <code id="api-snippet"></code>
+        <!-- <a href="/api-docs.html">API docs →</a> -->
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Study context</div>
+        <div class="sd-sect-body">
+          <div class="kv-grid" id="study-context"></div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-secondary btn-sm" id="study-view-link" href="#">Open full study</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Sample metadata</div>
+        <div class="sd-sect-body">
+          <div class="kv-grid" id="sample-meta"></div>
+        </div>
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Location</div>
+        <div class="sd-sect-body"><div class="kv-grid" id="sample-location"></div></div>
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Commodity &amp; chain stage</div>
+        <div class="sd-sect-body"><div class="kv-grid" id="sample-commodity"></div></div>
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Agronomic &amp; storage</div>
+        <div class="sd-sect-body"><div class="kv-grid" id="sample-agronomy"></div></div>
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Environmental &amp; biological</div>
+        <div class="sd-sect-body">
+          <div class="kv-grid" id="sample-environment"></div>
+          <div id="sample-notes-wrap" style="display:none;margin-top:12px;padding:10px 14px;background:var(--surface2);border-left:3px solid var(--lime);border-radius:0 7px 7px 0;">
+            <div class="kv-label" style="margin-bottom:3px;">Notes</div>
+            <div id="sample-notes" style="font-size:.84rem;color:var(--text-muted);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sd-sect">
+        <div class="sd-sect-hdr">Analysis &amp; results</div>
+        <div class="sd-sect-body" id="sample-analyses"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+<script>
+bootInternalPage({ requireAuth: false });
+
+const params = new URLSearchParams(location.search);
+const sampleId = params.get('id');
+const accession = params.get('accession');
+
+function fmt(v) { return (v === null || v === undefined || v === '') ? '\u2014' : String(v); }
+function fmtF(v, dp) { if (v === null || v === undefined) return '\u2014'; const n = parseFloat(v); return isNaN(n) ? '\u2014' : n.toFixed(dp ?? 4).replace(/\.?0+$/, ''); }
+function kvItem(l, v, cls) {
+  const c = cls || (v === '\u2014' ? 'dim' : '');
+  return '<div class="kv-item"><div class="kv-label">' + escHtml(l) + '</div><div class="kv-value ' + c + '">' + escHtml(String(v)) + '</div></div>';
+}
+function renderResults(results) {
+  if (!results || !results.length) return '<div style="font-size:.82rem;color:var(--text-muted);">No results</div>';
+  return results.map(r => {
+    const lbl = (r.toxin_abbreviation || '') + (r.toxin_name ? ' \u2014 ' + r.toxin_name : '');
+    const stats = [];
+    if (r.concentration_mean !== null) stats.push(['Mean', fmtF(r.concentration_mean) + ' ' + (r.unit || ''), true]);
+    if (r.concentration_sd !== null) stats.push(['SD', fmtF(r.concentration_sd), true]);
+    if (r.concentration_min !== null) stats.push(['Min', fmtF(r.concentration_min), true]);
+    if (r.concentration_max !== null) stats.push(['Max', fmtF(r.concentration_max), true]);
+    if (r.n_samples_tested !== null) stats.push(['n tested', r.n_samples_tested, false]);
+    if (r.n_samples_positive !== null) stats.push(['n positive', r.n_samples_positive, false]);
+    if (r.lod !== null) stats.push(['LOD', fmtF(r.lod), false]);
+    if (r.loq !== null) stats.push(['LOQ', fmtF(r.loq), false]);
+    if (r.below_lod_stored_as) stats.push(['Below-LOD', r.below_lod_stored_as, false]);
+    return '<div class="result-row"><div class="result-toxin">' + escHtml(lbl) + '</div><div class="result-stats">' +
+      stats.map(([l, v, hi]) => '<div class="rstat"><div class="rstat-lbl">' + escHtml(l) + '</div><div class="rstat-val' + (hi ? '' : ' normal') + '">' + escHtml(String(v)) + '</div></div>').join('') +
+      '</div></div>';
+  }).join('');
+}
+function renderAnalysis(a) {
+  const method = a.method_name ? (a.method_id + ' \u2014 ' + a.method_name) : fmt(a.method_id);
+  const accred = a.is_accredited ? 'Yes' + (a.accreditation_body ? ' (' + a.accreditation_body + ')' : '') : 'No';
+  const crm = a.crm_used ? 'Yes' + (a.crm_name ? ' (' + a.crm_name + ')' : '') : 'No';
+  return '<div class="analysis-block">' +
+    '<div class="sub-lbl">Analysis</div>' +
+    '<div class="kv-grid" style="margin-bottom:10px;">' +
+      kvItem('Method', method) + kvItem('Lab', fmt(a.laboratory_name)) +
+      kvItem('Lab country', fmt(a.lab_country)) + kvItem('Year', fmt(a.analysis_year)) +
+      kvItem('Recovery %', a.recovery_pct !== null ? fmtF(a.recovery_pct, 1) : '\u2014') +
+      kvItem('Accredited', accred) + kvItem('CRM', crm) + kvItem('Solvent', fmt(a.extraction_solvent)) +
+    '</div>' +
+    (a.notes ? '<div style="font-size:.80rem;color:var(--text-muted);margin-bottom:8px;">' + escHtml(a.notes) + '</div>' : '') +
+    renderResults(a.results) + '</div>';
+}
+function setGrid(id, pairs) {
+  document.getElementById(id).innerHTML = pairs.map(([label, value, cls]) => kvItem(label, value, cls)).join('');
+}
+
+async function loadSampleDetail() {
+  if (!sampleId && !accession) {
+    document.getElementById('loading-wrap').innerHTML = '<p style="color:var(--text-muted);">No sample reference in URL.</p>';
+    return;
+  }
+  try {
+    const sample = accession ? await API.getSampleDetailByAccession(accession) : await API.getSampleDetail(sampleId);
+    document.title = 'MycoToxAtlas \u2014 ' + (sample.accession_number || sample.id);
+    document.getElementById('sample-title').textContent = sample.commodity_name
+      ? sample.commodity_name + ' sample'
+      : 'Sample detail';
+    document.getElementById('sample-status').innerHTML = statusBadge(sample.study.status);
+    document.getElementById('sample-sub').textContent = [
+      sample.country_name || '',
+      sample.collection_year || '',
+      sample.study.title || ''
+    ].filter(Boolean).join(' \u00b7 ');
+
+    if (sample.accession_number) {
+      const link = document.getElementById('sample-acc-link');
+      link.style.display = '';
+      link.href = 'sample-detail.html?accession=' + encodeURIComponent(sample.accession_number);
+      document.getElementById('sample-acc').textContent = sample.accession_number;
+      document.getElementById('mta-badge').textContent = sample.accession_number;
+      document.getElementById('api-snippet').textContent = 'GET /api/v1/public/occurrences/' + sample.accession_number;
+    }
+    if (sample.study.msa_number) {
+      const msaLink = document.getElementById('sample-msa-link');
+      msaLink.style.display = '';
+      msaLink.href = 'study-detail.html?msa=' + encodeURIComponent(sample.study.msa_number);
+      document.getElementById('sample-msa').textContent = sample.study.msa_number;
+    }
+
+    document.getElementById('study-view-link').href = sample.study.msa_number
+      ? 'study-detail.html?msa=' + encodeURIComponent(sample.study.msa_number)
+      : 'study-detail.html?id=' + encodeURIComponent(sample.study.id);
+
+    setGrid('study-context', [
+      ['Study title', sample.study.title],
+      ['Source type', (sample.study.source_type || '').replace(/_/g, ' ') || '\u2014'],
+      ['Year', sample.study.year || '\u2014'],
+      ['Journal', sample.study.journal || '\u2014'],
+      ['Result type', sample.study.result_type || '\u2014'],
+      ['Samples declared', sample.study.n_samples_declared || '\u2014'],
+      ['Submitter', sample.study.submitted_by_name || '\u2014'],
+      ['Institution', sample.study.submitted_by_institution || '\u2014'],
+      ['Created', formatDate(sample.study.created_at)],
+      ['Reviewed', formatDate(sample.study.reviewed_at)],
+    ]);
+
+    setGrid('sample-meta', [
+      ['Commodity', sample.commodity_name || '\u2014'],
+      ['Commodity detail', sample.commodity_detail || '\u2014'],
+      ['Collection year', sample.collection_year || '\u2014'],
+      ['Collection season', (sample.collection_season || '').replace(/_/g, ' ') || '\u2014'],
+      ['Composite', sample.is_composite ? 'Yes (' + (sample.n_units_composited || '?') + ' units)' : 'No'],
+      ['Weight (g)', sample.sample_weight_g !== null ? fmtF(sample.sample_weight_g, 2) : '\u2014'],
+      ['MTA accession', sample.accession_number || '\u2014', sample.accession_number ? 'mono' : ''],
+      ['Record created', formatDate(sample.created_at)],
+    ]);
+
+    setGrid('sample-location', [
+      ['Country', sample.country_name || '\u2014'],
+      ['Region', sample.region || '\u2014'],
+      ['District', sample.district || '\u2014'],
+      ['Latitude', sample.latitude !== null ? fmtF(sample.latitude, 6) : '\u2014'],
+      ['Longitude', sample.longitude !== null ? fmtF(sample.longitude, 6) : '\u2014'],
+      ['Geo precision', (sample.geo_precision || '').replace(/_/g, ' ') || '\u2014'],
+    ]);
+
+    setGrid('sample-commodity', [
+      ['Food chain stage', (sample.food_chain_stage || '').replace(/_/g, ' ') || '\u2014'],
+      ['Stage detail', sample.food_chain_stage_other || '\u2014'],
+      ['Crop variety', sample.crop_variety || '\u2014'],
+      ['Production system', (sample.production_system || '').replace(/_/g, ' ') || '\u2014'],
+    ]);
+
+    setGrid('sample-agronomy', [
+      ['Storage type', (sample.storage_type || '').replace(/_/g, ' ') || '\u2014'],
+      ['Storage detail', sample.storage_type_other || '\u2014'],
+      ['Storage days', sample.storage_duration_days || '\u2014'],
+      ['Irrigation used', sample.irrigation_used === true ? 'Yes' : sample.irrigation_used === false ? 'No' : '\u2014'],
+    ]);
+
+    const fungi = sample.fungal_species && sample.fungal_species.length ? sample.fungal_species.join(', ') : '\u2014';
+    const ncbi = sample.ncbi_accessions && sample.ncbi_accessions.length ? sample.ncbi_accessions.join(', ') : '\u2014';
+    setGrid('sample-environment', [
+      ['Moisture %', sample.moisture_content_pct !== null ? fmtF(sample.moisture_content_pct, 2) : '\u2014'],
+      ['Water activity', sample.water_activity !== null ? fmtF(sample.water_activity, 3) : '\u2014'],
+      ['Mean temp \u00b0C', sample.mean_temp_c !== null ? fmtF(sample.mean_temp_c, 1) : '\u2014'],
+      ['Humidity %', sample.mean_humidity_pct !== null ? fmtF(sample.mean_humidity_pct, 1) : '\u2014'],
+      ['Fungal species', fungi],
+      ['NCBI accessions', ncbi],
+    ]);
+
+    if (sample.notes) {
+      document.getElementById('sample-notes-wrap').style.display = '';
+      document.getElementById('sample-notes').textContent = sample.notes;
+    }
+
+    document.getElementById('sample-analyses').innerHTML =
+      (sample.analyses || []).map(renderAnalysis).join('') ||
+      '<div style="font-size:.82rem;color:var(--text-muted);">No analysis data</div>';
+
+    document.getElementById('loading-wrap').style.display = 'none';
+    document.getElementById('detail-wrap').style.display = '';
+  } catch (e) {
+    document.getElementById('loading-wrap').innerHTML =
+      '<div class="alert alert-error">' + escHtml('Failed to load sample: ' + e.message) + '</div>';
+  }
+}
+
+loadSampleDetail();
+</script>
+</body>
+</html>

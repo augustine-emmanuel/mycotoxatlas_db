@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access MycoToxAtlas</title>
+  <meta name="description" content="Register, confirm your email, and recover your MycoToxAtlas account.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="auth-shell" id="main">
+    <div class="auth-card auth-card-wide">
+      <div class="login-mobile-brand" aria-hidden="true">
+        <img src="logo.svg" width="32" height="32" alt="">
+        <p style="font-size:.76rem;color:var(--text-muted);margin:4px 0 0;text-align:center">Pan-African mycotoxin surveillance &mdash; free for research</p>
+      </div>
+      <div class="auth-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <img src="logo.svg" width="40" height="40" alt="">
+            <span class="topbar-logo-text" style="font-size:1.4rem;">Myco<span>Tox</span>Atlas</span>
+          </div>
+          <h1 class="page-title" style="margin-bottom:6px;">Account access for surveillance and submissions</h1>
+          <p class="page-subtitle">Create an account, confirm your email, and manage submissions from one place.</p>
+        </div>
+        <button class="landing-theme-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      </div>
+
+      <div class="auth-status" id="auth-status" hidden></div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Account access options">
+        <button type="button" class="is-active" data-tab="login" role="tab" aria-selected="true" aria-controls="panel-login">Sign In</button>
+        <button type="button" data-tab="register" role="tab" aria-selected="false" aria-controls="panel-register">Register</button>
+        <button type="button" data-tab="forgot" role="tab" aria-selected="false" aria-controls="panel-forgot">Forgot Password</button>
+      </div>
+
+      <div id="panel-login" class="auth-panel is-active" role="tabpanel" aria-labelledby="tab-login">
+        <div id="login-error" class="auth-error"></div>
+        <div class="form-group"><label for="login-email">Email <span class="req">*</span></label><input type="email" id="login-email" placeholder="researcher@institution.edu" autocomplete="email" required></div>
+        <div class="form-group">
+          <label for="login-password">Password <span class="req">*</span></label>
+          <div class="password-field-wrap">
+            <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show password">
+              <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="field-error" id="err-login-password"></span>
+        </div>
+        <div class="auth-inline-actions">
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" id="login-btn" type="button">Sign In</button>
+          <button class="btn btn-ghost" id="forgot-link-btn" type="button">Forgot password?</button>
+        </div>
+        <p class="auth-helper-text">Need a fresh verification link? <button class="inline-link-button" id="resend-link-btn" type="button">Resend confirmation email</button></p>
+        
+        <!-- ORCID sign-in -->
+        <div style="display:flex;align-items:center;gap:10px;margin:14px 0 4px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:.73rem;color:var(--text-dim);white-space:nowrap;">or continue with</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <a href="/auth/orcid/login"
+          style="display:flex;align-items:center;justify-content:center;gap:10px;
+                  width:100%;padding:10px;border-radius:8px;
+                  background:#fff;color:#000;font-weight:700;
+                  font-size:.85rem;text-decoration:none;margin-top:6px;
+                  border:1px solid #d3d3d3;cursor:pointer;box-sizing:border-box;">
+          <svg width="22" height="22" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="36" cy="36" r="36" fill="#a6ce39"/>
+            <path fill="#fff" d="M22.5 48.8h4.3V23.2h-4.3v25.6zm2.1-29.5c1.5 0 2.7-1.2 2.7-2.7s-1.2-2.7-2.7-2.7-2.7 1.2-2.7 2.7 1.2 2.7 2.7 2.7zm8.1 29.5h11.4c10.8 0 15.1-7.7 15.1-12.8 0-6.8-5.2-12.8-15-12.8H32.7v25.6zm4.3-21.7h6.8c7.1 0 11 4 11 8.9 0 4.7-3.5 8.9-11 8.9h-6.8V27.1z"/>
+          </svg>
+          Sign in with ORCID
+        </a>
+      </div>
+
+      <div id="panel-register" class="auth-panel" role="tabpanel" aria-labelledby="tab-register">
+        <div id="reg-error" class="auth-error"></div>
+        <div class="auth-grid">
+          <div class="form-group"><label for="reg-name">Full Name <span class="req">*</span></label><input type="text" id="reg-name" placeholder="Dr. Adeyemi Olusola" required>  <span class="field-error" id="err-reg-name"></span></div>
+
+          <div class="form-group"><label for="reg-email">Email <span class="req">*</span></label><input type="email" id="reg-email" placeholder="researcher@institution.edu" autocomplete="email" required><span class="field-error" id="err-reg-email"></span></div>
+
+          <div class="form-group"><label for="reg-institution">Institution</label><input type="text" id="reg-institution" placeholder="Federal University of Technology Minna"></div>
+
+          <div class="form-group"><label for="reg-country">Country</label><select id="reg-country"><option value="">Select country</option></select></div>
+
+          <div class="form-group"><label for="reg-orcid">ORCID (optional)</label><input type="text" id="reg-orcid" placeholder="0000-0000-0000-0000"></div>
+
+          <div class="form-group">
+            <label for="reg-password">Password <span class="req">*</span></label>
+            <div class="password-field-wrap">
+              <input type="password" id="reg-password" placeholder="Minimum 8 characters" autocomplete="new-password" required>
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Show password">
+                <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <span class="field-error" id="err-reg-password"></span>
+          </div>
+
+          <div class="form-group"><label for="reg-password-confirm">Re-enter Password <span class="req">*</span></label><input type="password" id="reg-password-confirm" placeholder="Repeat password" autocomplete="new-password" required><span class="field-error" id="err-reg-password-confirm"></span></div>
+        </div>
+
+        <label class="auth-check">
+          <input type="checkbox" id="reg-terms">
+          <span>I accept the <a href="terms.html" target="_blank" rel="noreferrer">Terms of Use</a>, <a href="privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>, and <a href="data-policy.html" target="_blank" rel="noreferrer">Data Policy</a>. <span class="req">*</span></span>
+        </label>
+        <span class="field-error" id="err-reg-terms"></span>
+        <label class="auth-check">
+          <input type="checkbox" id="reg-newsletter">
+          <span>Subscribe me to Brevo-powered MycoToxAtlas updates and newsletters.</span>
+        </label>
+        <label class="auth-check">
+          <input type="checkbox" id="reg-leaderboard">
+          <span>Allow my approved contribution activity to appear on the public leaderboard.</span>
+        </label>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:.73rem;color:var(--text-dim);white-space:nowrap;">or register with</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <a href="/auth/orcid/login"
+          style="display:flex;align-items:center;justify-content:center;gap:10px;
+                  width:100%;padding:10px;border-radius:8px;
+                  background:#fff;color:#000;font-weight:700;
+                  font-size:.85rem;text-decoration:none;margin-top:6px;
+                  border:1px solid #d3d3d3;cursor:pointer;box-sizing:border-box;">
+          <svg width="22" height="22" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="36" cy="36" r="36" fill="#a6ce39"/>
+            <path fill="#fff" d="M22.5 48.8h4.3V23.2h-4.3v25.6zm2.1-29.5c1.5 0 2.7-1.2 2.7-2.7s-1.2-2.7-2.7-2.7-2.7 1.2-2.7 2.7 1.2 2.7 2.7 2.7zm8.1 29.5h11.4c10.8 0 15.1-7.7 15.1-12.8 0-6.8-5.2-12.8-15-12.8H32.7v25.6zm4.3-21.7h6.8c7.1 0 11 4 11 8.9 0 4.7-3.5 8.9-11 8.9h-6.8V27.1z"/>
+          </svg>
+          Register with ORCID
+        </a>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" id="reg-btn" type="button">Create Account</button>
+        <p class="auth-helper-text">We will email you a confirmation link before first sign-in.</p>
+      </div>
+
+      <div id="panel-forgot" class="auth-panel" role="tabpanel" aria-labelledby="tab-forgot">
+        <div id="forgot-error" class="auth-error"></div>
+        <div class="form-group"><label for="forgot-email">Email <span class="req">*</span></label><input type="email" id="forgot-email" placeholder="researcher@institution.edu" autocomplete="email" required><span class="field-error" id="err-forgot-email"></span></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" id="forgot-btn" type="button">Send reset link</button>
+        <p class="auth-helper-text">If your account exists, we will send a secure password reset link to that address.</p>
+      </div>
+
+      <div class="auth-legal">
+        <a href="index.html">Back to homepage</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="data-policy.html">Data Policy</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="shell-footer">
+    <div class="shell-footer-inner">
+      <span>MycoToxAtlas is an open surveillance platform for mycotoxin research across Africa. Free to use for research purposes. <a href="about.html">Learn more</a></span>
+      <div class="shell-footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="data-policy.html">Data Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MycoToxAtlas &mdash; My Studies</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>document.documentElement.className=localStorage.getItem("mta_theme")||"dark"</script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden><span>You are offline. Changes will sync when connection is restored.</span></div>
+<div class="app-layout">
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html"><img src="logo.svg" width="28" height="28" alt="MycoToxAtlas &mdash; go to homepage"><span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span></a>
+    <nav class="topbar-nav"></nav>
+    
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+  <nav class="sidebar" id="app-nav"></nav>
+  <main class="main" id="main">
+    <div class="page-header"><h1 class="page-title">My Studies</h1><p class="page-subtitle">Track your submissions and their review status</p></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <a href="submit.html" class="btn btn-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Study</a>
+      <select id="status-filter" class="btn btn-ghost" style="padding:6px 12px">
+        <option value="">All statuses</option>
+        <option value="draft">Draft</option>
+        <option value="pending">Pending</option>
+        <option value="under_review">Under Review</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div id="studies-list"><div class="loading"><div class="spinner"></div>Loading&hellip;</div></div>
+    <div id="study-detail" class="card" style="margin-top:20px;display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="card-title" style="margin:0">Study Detail</div>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('study-detail').style.display='none'">✕ Close</button>
+      </div>
+      <div id="study-detail-content"></div>
+    </div>
+  </main>
+</div>
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/studies.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</body>
+</html>

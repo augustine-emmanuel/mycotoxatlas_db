@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found &mdash; MycoToxAtlas</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+  <style>
+    .notfound-shell {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .notfound-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(4rem, 15vw, 8rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--lime);
+      opacity: 0.2;
+      margin: 0 0 1rem;
+    }
+    .notfound-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+
+  <main id="main" class="notfound-shell">
+    <p class="notfound-code" aria-hidden="true">404</p>
+    <h1 class="section-title-xl" style="margin:0 0 .5rem">Page not found</h1>
+    <p style="color:var(--text-muted);max-width:38ch;line-height:1.7">
+      The page you&rsquo;re looking for doesn&rsquo;t exist or may have been moved.
+      Try navigating from the home page.
+    </p>
+    <div class="notfound-actions">
+      <a href="index.html" class="btn btn-primary btn-lg">Go to Home</a>
+      <a href="explore.html" class="btn btn-secondary btn-lg">Explore Data</a>
+    </div>
+  </main>
+
+  <div id="public-footer"></div>
+
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="public-nav.js"></script>
+  <script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</body>
+</html>

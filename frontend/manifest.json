@@ -1,0 +1,38 @@
+{
+  "name": "MycoToxAtlas",
+  "short_name": "MycoToxAtlas",
+  "description": "Pan-African Mycotoxin Surveillance Platform",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09150d",
+  "theme_color": "#09150d",
+  "lang": "en",
+  "scope": "/",
+  "categories": ["food", "science", "health"],
+  "icons": [
+    { "src": "icon-16.png",  "sizes": "16x16",     "type": "image/png" },
+    { "src": "icon-32.png",  "sizes": "32x32",     "type": "image/png" },
+    { "src": "icon-48.png",  "sizes": "48x48",     "type": "image/png" },
+    { "src": "icon-64.png",  "sizes": "64x64",     "type": "image/png" },
+    { "src": "icon-128.png", "sizes": "128x128",   "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192",   "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-256.png", "sizes": "256x256",   "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512",   "type": "image/png", "purpose": "any maskable" },
+    { "src": "logo.svg",     "sizes": "any",        "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Submit Data",
+      "short_name": "Submit",
+      "url": "/submit.html",
+      "icons": [{ "src": "icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Explore Records",
+      "short_name": "Explore",
+      "url": "/explore.html",
+      "icons": [{ "src": "icon-96.png", "sizes": "96x96" }]
+    }
+  ]
+}

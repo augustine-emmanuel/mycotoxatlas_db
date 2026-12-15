@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Access — MycotoxAtlas</title>
+  <meta name="description" content="Programmatic access and subscription tiers for MycotoxAtlas.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+
+  <main id="main" class="search-page">
+    <section class="surface-card hero-band">
+      <div class="hero-kicker">Developers</div>
+      <h1 class="hero-title">Programmatic access to pan-African mycotoxin data</h1>
+      <p class="hero-copy">
+        Use the public API for search and browsing, then upgrade to a key for higher limits and export access.
+      </p>
+      <div class="stats-strip" id="stats-strip">
+        <div class="stats-pill"><span>Studies</span><strong id="stat-studies">—</strong></div>
+        <div class="stats-pill"><span>Samples</span><strong id="stat-samples">—</strong></div>
+        <div class="stats-pill"><span>Results</span><strong id="stat-results">—</strong></div>
+        <div class="stats-pill"><span>Countries</span><strong id="stat-countries">—</strong></div>
+      </div>
+    </section>
+
+    <section class="surface-card">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Plans</span>
+          <h2 class="card-title panel-title">Tier comparison</h2>
+        </div>
+      </div>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Public</th>
+              <th>Researcher</th>
+              <th>Institutional</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Search & browse</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>API key required</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Rate limit</td><td>30/min</td><td>120/min</td><td>1,000/min</td></tr>
+            <tr><td>Export (CSV/JSON)</td><td>—</td><td>10,000 rows</td><td>100,000 rows</td></tr>
+            <tr><td>Price</td><td>Free</td><td>TBD/year</td><td>TBD/year</td></tr>
+            <tr>
+              <td>Payment</td>
+              <td>—</td>
+              <td><a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noreferrer">Get Researcher Key →</a></td>
+              <td><a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noreferrer">Get Institutional Key →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="surface-card">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Example</span>
+          <h2 class="card-title panel-title">Code example</h2>
+        </div>
+      </div>
+      <pre class="code-block"><code>curl -H "Authorization: Bearer mta_your_key" \
+     "https://mycotoxatlas.org/api/v1/public/occurrences?country=NG&mycotoxin=AFB1"</code></pre>
+      <pre class="code-block" style="margin-top:12px;"><code>{
+  "success": true,
+  "data": [
+    {
+      "accession_number": "NG_202406_0001",
+      "country_name": "Nigeria",
+      "commodity_name": "Maize"
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <section class="surface-card">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">FAQ</span>
+          <h2 class="card-title panel-title">Frequently asked questions</h2>
+        </div>
+      </div>
+      <div class="faq-stack">
+        <details class="faq-item"><summary>What is an API key?</summary><p>An API key is a private token that identifies your subscription and unlocks higher public API limits.</p></details>
+        <details class="faq-item"><summary>How long does a subscription last?</summary><p>Subscriptions are issued for one year unless otherwise stated by the sales process.</p></details>
+        <details class="faq-item"><summary>What happens when my key expires?</summary><p>Your key stops working for authenticated access until it is renewed or reissued.</p></details>
+        <details class="faq-item"><summary>What is the difference between researcher and institutional?</summary><p>Researcher access is for individuals and smaller teams; institutional access is intended for higher-volume organisational use.</p></details>
+        <details class="faq-item"><summary>Can I use the data in my research?</summary><p>Yes, subject to the platform licence and any source-specific attribution requirements.</p></details>
+        <details class="faq-item"><summary>What licence does the data carry?</summary><p>The API responses and derived summaries are distributed under CC-BY-4.0 unless otherwise noted.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <div id="public-footer"></div>
+
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="public-nav.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const root = API_BASE.replace(/\/api\/v1$/, "");
+      fetch(root + "/api/v1/public/stats")
+        .then(function (res) { return res.json(); })
+        .then(function (stats) {
+          const map = {
+            stat-studies: stats.studies,
+            stat-samples: stats.samples,
+            stat-results: stats.results,
+            stat-countries: stats.countries,
+          };
+          Object.keys(map).forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = Number(map[id] || 0).toLocaleString();
+          });
+        })
+        .catch(function () {});
+    });
+  </script>
+</body>
+</html>

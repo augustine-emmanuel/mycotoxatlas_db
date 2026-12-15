@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Documentation — MycotoxAtlas</title>
+  <meta name="description" content="Endpoint reference for the MycotoxAtlas public API.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+
+  <main id="main" class="search-page">
+    <section class="surface-card hero-band">
+      <div class="hero-kicker">Docs</div>
+      <h1 class="hero-title">API Documentation</h1>
+      <p class="hero-copy">
+        Endpoint reference for studies, occurrences, search, suggestions, and export access.
+      </p>
+    </section>
+
+    <div class="sidebar-layout">
+      <aside class="surface-card doc-sidebar">
+        <a href="#authentication">Authentication</a>
+        <a href="#rate-limits">Rate limits</a>
+        <a href="#studies">Studies endpoints</a>
+        <a href="#occurrences">Occurrences endpoints</a>
+        <a href="#search">Search endpoints</a>
+        <a href="#export">Export endpoints</a>
+        <a href="#formats">Response formats</a>
+        <a href="#errors">Error codes</a>
+      </aside>
+
+      <div class="doc-section">
+        <section id="authentication" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div>
+              <span class="eyebrow">Authentication</span>
+              <h2 class="card-title panel-title">How to send a key</h2>
+            </div>
+          </div>
+          <pre class="code-block"><code>Authorization: Bearer mta_your_key
+X-API-Key: mta_your_key</code></pre>
+        </section>
+
+        <section id="rate-limits" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div>
+              <span class="eyebrow">Limits</span>
+              <h2 class="card-title panel-title">Rate limits</h2>
+            </div>
+          </div>
+          <p class="hero-copy">Public requests are limited to 30/min. Researcher keys allow 120/min and institutional keys allow 1,000/min.</p>
+        </section>
+
+        <section id="studies" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div><span class="method-badge">GET</span> <strong>/api/v1/public/studies</strong></div>
+          </div>
+          <p class="result-line">List approved studies with pagination and basic filters.</p>
+          <table class="params-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>year_from</td><td>integer</td><td>No</td><td>Lower publication year bound</td><td>2020</td></tr>
+              <tr><td>year_to</td><td>integer</td><td>No</td><td>Upper publication year bound</td><td>2024</td></tr>
+            </tbody>
+          </table>
+          <pre class="code-block"><code>curl "https://mycotoxatlas.org/api/v1/public/studies?year_from=2020"</code></pre>
+          <pre class="code-block"><code>{ "success": true, "count": 1, "data": [] }</code></pre>
+        </section>
+
+        <section id="occurrences" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div><span class="method-badge">GET</span> <strong>/api/v1/public/occurrences</strong></div>
+          </div>
+          <p class="result-line">List approved occurrences with country, toxin, commodity, and year filters.</p>
+          <table class="params-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>country</td><td>string</td><td>No</td><td>ISO2 country code</td><td>NG</td></tr>
+              <tr><td>mycotoxin</td><td>string</td><td>No</td><td>Toxin name or abbreviation</td><td>AFB1</td></tr>
+            </tbody>
+          </table>
+          <pre class="code-block"><code>curl "https://mycotoxatlas.org/api/v1/public/occurrences?country=NG&mycotoxin=AFB1"</code></pre>
+          <pre class="code-block"><code>{ "success": true, "count": 1, "data": [] }</code></pre>
+        </section>
+
+        <section id="search" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div><span class="method-badge">GET</span> <strong>/api/v1/public/search</strong></div>
+          </div>
+          <p class="result-line">Federated search across studies and occurrences. Suggestions are available at <code>/suggest</code>.</p>
+          <table class="params-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>q</td><td>string</td><td>Yes</td><td>Search term</td><td>aflatoxin</td></tr>
+              <tr><td>entity_type</td><td>string</td><td>No</td><td>study or occurrence</td><td>study</td></tr>
+            </tbody>
+          </table>
+          <pre class="code-block"><code>curl "https://mycotoxatlas.org/api/v1/public/search?q=aflatoxin&country=NG"</code></pre>
+          <pre class="code-block"><code>{ "success": true, "query": "aflatoxin", "studies": {}, "occurrences": {} }</code></pre>
+        </section>
+
+        <section id="export" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div><span class="method-badge">GET</span> <strong>/api/v1/public/export/csv</strong></div>
+          </div>
+          <p class="result-line">CSV and JSON export endpoints require an authenticated key.</p>
+          <pre class="code-block"><code>curl -H "Authorization: Bearer mta_your_key" \
+     "https://mycotoxatlas.org/api/v1/public/export/csv?country=NG"</code></pre>
+        </section>
+
+        <section id="formats" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div>
+              <span class="eyebrow">Responses</span>
+              <h2 class="card-title panel-title">Response formats</h2>
+            </div>
+          </div>
+          <pre class="code-block"><code>{
+  "success": true,
+  "count": 1,
+  "total": 10,
+  "limit": 20,
+  "offset": 0,
+  "data": []
+}</code></pre>
+        </section>
+
+        <section id="errors" class="surface-card endpoint-card">
+          <div class="endpoint-head">
+            <div>
+              <span class="eyebrow">Errors</span>
+              <h2 class="card-title panel-title">Error codes</h2>
+            </div>
+          </div>
+          <table class="params-table">
+            <thead><tr><th>Code</th><th>HTTP</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>KEY_INVALID</td><td>401</td><td>Key does not exist</td></tr>
+              <tr><td>KEY_EXPIRED</td><td>401</td><td>Key expired or revoked</td></tr>
+              <tr><td>RATE_LIMIT_EXCEEDED</td><td>429</td><td>Too many requests</td></tr>
+              <tr><td>API_KEY_REQUIRED</td><td>403</td><td>Export requires a key</td></tr>
+              <tr><td>NOT_FOUND</td><td>404</td><td>Record not found</td></tr>
+            </tbody>
+          </table>
+          <p class="hero-copy">Use <a class="panel-link" href="/docs" target="_blank" rel="noreferrer">FastAPI Swagger</a> for interactive testing.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="public-footer"></div>
+
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="public-nav.js"></script>
+</body>
+</html>

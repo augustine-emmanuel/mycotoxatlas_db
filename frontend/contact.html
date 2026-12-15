@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MycoToxAtlas | Contact</title>
+  <meta name="description" content="Contact MycoToxAtlas for collaborations, submissions, partnerships, and technical support.">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+  <style>
+    /* ── Contact page scoped styles — only what isn't in the shared CSS ── */
+
+    /* Social icon links */
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius, 10px);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .social-link:hover {
+      color: var(--lime);
+      border-color: var(--lime);
+      background: var(--lime-glow);
+    }
+    .social-link svg {
+      display: block;
+    }
+
+    /* Subject → body prefill map hint */
+    .form-prefill-hint {
+      font-size: .75rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* Send button row */
+    .form-submit-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .form-submit-row .form-note {
+      font-size: .75rem;
+      color: var(--text-dim);
+    }
+
+    /* Success state */
+    #contact-success {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    #contact-success .success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--lime-glow);
+      border: 1px solid rgba(126,200,80,.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--lime);
+    }
+    #contact-success h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    #contact-success p {
+      font-size: .85rem;
+      color: var(--text-muted);
+    }
+
+    /* Address block */
+    .address-block {
+      font-size: .84rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+    .address-block strong {
+      display: block;
+      color: var(--text);
+      font-size: .88rem;
+      margin-bottom: 2px;
+    }
+
+    /* Response time badge */
+    .response-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--lime);
+      background: var(--lime-glow);
+      border: 1px solid rgba(126,200,80,.2);
+      border-radius: 20px;
+      padding: 3px 10px;
+      margin-top: 14px;
+    }
+
+    /* Use-case grid */
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .usecase-grid { grid-template-columns: 1fr; }
+    }
+    .usecase-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius, 10px);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .usecase-card:hover {
+      border-color: var(--lime);
+      background: var(--lime-glow);
+    }
+    .usecase-card strong {
+      display: block;
+      font-size: .85rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .usecase-card span {
+      font-size: .78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+
+  <main id="main">
+
+    <!-- ── Page header ── -->
+    <section class="shell-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Get In Touch</span>
+          <h1 class="section-title-xl">Contact the MycoToxAtlas team</h1>
+        </div>
+        <p class="section-note">Use the form below or reach us directly. We respond within 3 business days.</p>
+      </div>
+    </section>
+
+    <!-- ── Main two-column layout ── -->
+    <section class="shell-section content-grid" style="align-items:start">
+
+      <!-- LEFT — contact form -->
+      <article class="surface-card feature-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Send a message</span>
+            <h2 class="card-title panel-title">Contact form</h2>
+          </div>
+        </div>
+
+        <form id="contact-form" onsubmit="handleSubmit(event)" novalidate>
+
+          <!-- Name + Email -->
+          <div class="form-row cols-2">
+            <div class="form-group">
+              <label for="cf-name">Full name <span class="req">*</span></label>
+              <input type="text" id="cf-name" name="name" placeholder="Dr. Amina Ibrahim" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+              <label for="cf-email">Email address <span class="req">*</span></label>
+              <input type="email" id="cf-email" name="email" placeholder="you@institution.edu" autocomplete="email" required>
+            </div>
+          </div>
+
+          <!-- Institution -->
+          <div class="form-group">
+            <label for="cf-institution">Institution / Organisation</label>
+            <input type="text" id="cf-institution" name="institution" placeholder="e.g. Federal University of Technology, Minna" autocomplete="organization">
+          </div>
+
+          <div style="display:none;" aria-hidden="true">
+              <label for="website">Website</label>
+              <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  tabindex="-1"
+                  autocomplete="off">
+          </div>
+
+          <!-- Subject -->
+          <div class="form-group">
+            <label for="cf-subject">Subject <span class="req">*</span></label>
+            <select id="cf-subject" name="subject" onchange="prefillBody()" required>
+              <option value="" disabled selected>— Select a subject —</option>
+              <option value="Become a Reviewer">Become a Reviewer</option>
+              <option value="Registration Challenge">Registration Challenge</option>
+              <option value="Data Submission Challenge">Data Submission Challenge</option>
+              <option value="Research Collaboration">Research Collaboration</option>
+              <option value="Data Submission Help">Data Submission Help</option>
+              <option value="Technical Issue">Technical Issue</option>
+              <option value="Funding and Visibility">Funding and Visibility</option>
+              <option value="Other">Other</option>
+            </select>
+            <p class="form-prefill-hint" id="cf-subject-hint"></p>
+          </div>
+
+          <!-- Body -->
+          <div class="form-group">
+            <label for="cf-body">Message <span class="req">*</span></label>
+            <textarea id="cf-body" name="body" rows="8" placeholder="Describe your enquiry..." required></textarea>
+            <p class="form-help">Your message is sent directly to info@mycotoxatlas.org</p>
+          </div>
+
+          <!-- Error -->
+          <div id="cf-error" class="alert alert-error" style="display:none"></div>
+
+          <!-- Submit -->
+          <div class="form-submit-row">
+            <button type="submit" class="btn btn-primary" id="cf-submit">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+              Send message
+            </button>
+            <span class="form-note">We respond within 3 business days</span>
+          </div>
+
+        </form>
+
+        <!-- Success state (shown after submit) -->
+        <div id="contact-success">
+          <div class="success-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg>
+          </div>
+          <h3>Message sent</h3>
+          <p>Thank you — the MycoToxAtlas team will be in touch within 3 business days.</p>
+          <button class="btn btn-ghost btn-sm" onclick="resetForm()" style="margin-top:16px">Send another message</button>
+        </div>
+
+      </article>
+
+      <!-- RIGHT — info panel -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- Institutional contact -->
+        <article class="surface-card feature-panel">
+          <div class="panel-heading" style="margin-bottom:12px">
+            <div>
+              <span class="eyebrow">Institutional Contact</span>
+              <h2 class="card-title panel-title">ACE-MFS, FUT Minna</h2>
+            </div>
+          </div>
+          <div class="address-block">
+            <strong>Africa Centre of Excellence for Mycotoxin and Food Safety</strong>
+            Federal University of Technology, Minna<br>
+            Niger State, Nigeria
+          </div>
+          <div class="response-badge">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            Responds within 3 business days
+          </div>
+
+          <!-- Social links -->
+          <div class="social-links">
+            <!-- LinkedIn -->
+            <a class="social-link" href="https://linkedin.com/company/mycotoxatlas" target="_blank" rel="noreferrer" aria-label="MycoToxAtlas on LinkedIn" title="LinkedIn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                <rect x="2" y="9" width="4" height="12"/>
+                <circle cx="4" cy="4" r="2"/>
+              </svg>
+            </a>
+            <!-- X / Twitter -->
+            <a class="social-link" href="https://x.com/mycotoxatlas" target="_blank" rel="noreferrer" aria-label="MycoToxAtlas on X" title="X (Twitter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.858L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </a>
+            <!-- Facebook -->
+            <a class="social-link" href="https://facebook.com/mycotoxatlas" target="_blank" rel="noreferrer" aria-label="MycoToxAtlas on Facebook" title="Facebook">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+            <!-- Email -->
+            <a class="social-link" href="mailto:info@mycotoxatlas.org" aria-label="Send email to info@mycotoxatlas.org" title="Email">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Use cases — clickable to prefill subject -->
+        <article class="surface-card feature-panel">
+          <div class="panel-heading" style="margin-bottom:12px">
+            <div>
+              <span class="eyebrow">Common enquiries</span>
+              <h2 class="card-title panel-title">What to contact us about</h2>
+            </div>
+          </div>
+          <p class="landing-copy" style="font-size:.82rem;margin-bottom:14px">Click any card to pre-select that subject in the form.</p>
+          <div class="usecase-grid">
+            <div class="usecase-card" onclick="selectSubject('Research Collaboration')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectSubject('Research Collaboration')">
+              <strong>Research collaboration</strong>
+              <span>Multi-country studies, evidence synthesis, and surveillance partnerships.</span>
+            </div>
+            <div class="usecase-card" onclick="selectSubject('Data Submission Help')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectSubject('Data Submission Help')">
+              <strong>Data submission help</strong>
+              <span>Support with formatting studies, samples, analytical methods, and results.</span>
+            </div>
+            <div class="usecase-card" onclick="selectSubject('Technical Issue')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectSubject('Technical Issue')">
+              <strong>Technical issues</strong>
+              <span>Problems with login, submission, dashboard access, or public data pages.</span>
+            </div>
+            <div class="usecase-card" onclick="selectSubject('Funding and Visibility')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectSubject('Funding and Visibility')">
+              <strong>Funding and visibility</strong>
+              <span>Homepage campaigns, collaborator visibility, and institutional partnerships.</span>
+            </div>
+          </div>
+        </article>
+
+      </div><!-- /right -->
+
+    </section>
+  </main>
+
+  <div id="public-footer"></div>
+
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="public-nav.js"></script>
+  <script src="js/announcement-banner.js"></script>
+  <script>
+  /* ── Subject → body prefill templates ───────────────────────────────────── */
+  var PREFILLS = {
+    'Become a Reviewer': {
+      hint: 'Tell us about your qualifications and research background.',
+      body: `Dear MycoToxAtlas Team,
+
+I would like to apply to become a reviewer for submitted studies on the platform.
+
+Background and qualifications:
+- Current role / institution:
+- Relevant degrees / certifications:
+- Years of experience in mycotoxin research or food safety:
+- Peer review experience (journals or platforms):
+
+Areas of expertise:
+- [ ] Mycotoxin analysis
+- [ ] Food safety assessment
+- [ ] Molecular biology / bioinformatics
+- [ ] Regulatory / policy
+- [ ] Other:
+
+I am available to review approximately ___ studies per month.
+
+Thank you for considering my application.`
+    },
+    'Registration Challenge': {
+      hint: 'Describe your registration issue so we can look into it.',
+      body: `Dear MycoToxAtlas Team,
+
+I am experiencing a challenge with account registration on the platform.
+
+Issue description:
+- What I was trying to do:
+- What happened instead:
+- Error message (if any):
+- Browser / device:
+- Date and time of issue:
+
+My intended role on the platform (researcher / reviewer / submitter):
+
+Thank you for your help.`
+    },
+    'Data Submission Challenge': {
+      hint: 'Describe the step where you got stuck and what the data looks like.',
+      body: `Dear MycoToxAtlas Team,
+
+I am experiencing a challenge while submitting data to the platform.
+
+Study details:
+- Study title / DOI (if available):
+- Result type (aggregated / individual):
+- Number of samples:
+
+Where I am getting stuck:
+- Step (study metadata / samples / analyses / results):
+- What I was trying to enter:
+- Error or unexpected behaviour:
+
+Any additional context:
+
+Thank you for your support.`
+    },
+    'Research Collaboration': {
+      hint: 'Briefly describe the collaboration scope and your institution.',
+      body: `Dear MycoToxAtlas Team,
+
+I am interested in exploring a research collaboration with the MycoToxAtlas platform.
+
+Proposed collaboration:
+- Type (multi-country study / evidence synthesis / surveillance partnership / other):
+- Scope / geographic focus:
+- Timeline:
+
+My institution and team:
+- Institution:
+- Country:
+- Key personnel:
+
+Funding status:
+- Funded / seeking funding / open to joint application:
+
+Please let me know the best way to proceed.`
+    },
+    'Data Submission Help': {
+      hint: 'Tell us which part of the data model you need help with.',
+      body: `Dear MycoToxAtlas Team,
+
+I need support with formatting or submitting data to the platform.
+
+What I need help with:
+- [ ] Study metadata (title, source type, DOI, year)
+- [ ] Sample records (country, commodity, chain stage)
+- [ ] Analytical methods (LOD, LOQ, extraction, accreditation)
+- [ ] Results (concentration values, units, n samples)
+
+Data description:
+- Number of studies:
+- Number of samples (approximate):
+- Data currently in (Excel / CSV / PDF / other):
+
+Any specific question or blocker:
+
+Thank you.`
+    },
+    'Technical Issue': {
+      hint: 'Include as much detail as possible — browser, steps to reproduce, error text.',
+      body: `Dear MycoToxAtlas Team,
+
+I am reporting a technical issue on the platform.
+
+Issue details:
+- Page / feature affected (login / submission / dashboard / explore / other):
+- What I was trying to do:
+- What happened:
+- Error message or screenshot description:
+- Browser and version:
+- Device (desktop / mobile / tablet):
+- Date and time:
+
+Steps to reproduce:
+1.
+2.
+3.
+
+Thank you for looking into this.`
+    },
+    'Funding and Visibility': {
+      hint: 'Describe the type of partnership or visibility opportunity you have in mind.',
+      body: `Dear MycoToxAtlas Team,
+
+I am writing to enquire about funding and visibility opportunities with the MycoToxAtlas platform.
+
+Type of enquiry:
+- [ ] Homepage announcement / campaign
+- [ ] Collaborator listing and logo placement
+- [ ] Institutional partnership
+- [ ] Sponsored content
+- [ ] Other:
+
+Organisation:
+- Name:
+- Country:
+- Website:
+
+Brief description of the opportunity:
+
+Proposed timeline / budget range (if applicable):
+
+Thank you.`
+    },
+    'Other': {
+      hint: 'Describe your enquiry in as much detail as you can.',
+      body: `Dear MycoToxAtlas Team,
+
+I am writing with the following enquiry:
+
+
+
+Thank you.`
+    }
+  };
+
+  function prefillBody() {
+    var subject = document.getElementById('cf-subject').value;
+    var data    = PREFILLS[subject];
+    if (!data) return;
+    var bodyEl  = document.getElementById('cf-body');
+    var hintEl  = document.getElementById('cf-subject-hint');
+    // Only prefill if body is empty or is a previous prefill
+    var current = bodyEl.value.trim();
+    var isPrefilled = Object.values(PREFILLS).some(function(d) {
+      return current === d.body.trim();
+    });
+    if (!current || isPrefilled) {
+      bodyEl.value = data.body;
+    }
+    hintEl.textContent = data.hint;
+    // Scroll form into view smoothly
+    document.getElementById('contact-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function selectSubject(value) {
+    var sel = document.getElementById('cf-subject');
+    sel.value = value;
+    prefillBody();
+    sel.focus();
+    sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ── Form submission via mailto ─────────────────────────────────────────── */
+
+  async function handleSubmit(event) {
+      event.preventDefault();
+
+      document.getElementById("cf-error").style.display = "none";
+
+      const submit = document.getElementById("cf-submit");
+
+      submit.disabled = true;
+      submit.textContent = "Sending...";
+
+      const payload = {
+          name: document.getElementById("cf-name").value.trim(),
+          email: document.getElementById("cf-email").value.trim(),
+          institution: document.getElementById("cf-institution").value.trim(),
+          subject: document.getElementById("cf-subject").value.trim(),
+          message: document.getElementById("cf-body").value.trim()
+      };
+
+      try {
+
+          const response = await fetch("/api/v1/contact", {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json"
+              },
+              body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+              throw new Error(result.detail || "Unable to send message.");
+          }
+
+          document.getElementById("contact-form").style.display = "none";
+          document.getElementById("contact-success").style.display = "block";
+
+      } catch (err) {
+
+          showError(err.message);
+
+      } finally {
+
+          submit.disabled = false;
+          submit.textContent = "Send Message";
+
+      }
+  }
+
+  function showError(msg) {
+    var el = document.getElementById('cf-error');
+    el.textContent = msg;
+    el.style.display = 'flex';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetForm() {
+    document.getElementById('contact-form').reset();
+    document.getElementById('cf-subject-hint').textContent = '';
+    document.getElementById('cf-error').style.display = 'none';
+    document.getElementById('cf-submit').disabled = false;
+    document.getElementById('cf-submit').innerHTML =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg> Send message';
+    document.getElementById('contact-form').style.display    = '';
+    document.getElementById('contact-success').style.display = 'none';
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    const topic = new URLSearchParams(window.location.search).get('topic');
+
+    const map = {
+      reviewer: 'Become a Reviewer',
+      collaboration: 'Research Collaboration',
+      technical: 'Technical Issue',
+      funding: 'Funding and Visibility'
+    };
+
+    if (topic && map[topic]) {
+      document.getElementById('cf-subject').value = map[topic];
+      prefillBody();
+    }
+  });
+  </script>
+</body>
+</html>

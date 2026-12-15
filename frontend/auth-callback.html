@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Signing you in…</title>
+  <link rel="stylesheet" href="css/base.css">
+  <script src="js/theme-init.js"></script>
+  <style>
+    body {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; margin: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans, sans-serif);
+    }
+    .cb-card {
+      text-align: center; padding: 40px 32px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; max-width: 340px; width: 100%;
+    }
+    .cb-spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--lime);
+      animation: spin .7s linear infinite;
+      margin: 0 auto 18px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cb-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .cb-sub   { font-size: .8rem; color: var(--text-muted); }
+    .cb-error { color: #e85d5d; font-size: .82rem; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<div class="cb-card">
+  <div class="cb-spinner" id="spinner"></div>
+  <div class="cb-title" id="cb-title">Signing you in…</div>
+  <div class="cb-sub"   id="cb-sub">Completing ORCID authentication</div>
+  <div class="cb-error" id="cb-error" style="display:none;"></div>
+</div>
+<script src="api.js"></script>
+<script>
+(function () {
+  const fragment = window.location.hash.slice(1);   // remove leading #
+  const params   = new URLSearchParams(fragment);
+  const token    = params.get("token");
+  const error    = params.get("error") || new URLSearchParams(window.location.search).get("error");
+
+  // Clear the fragment from the URL immediately so token isn't in history
+  history.replaceState(null, "", window.location.pathname);
+
+  if (error || !token) {
+    document.getElementById("spinner").style.display = "none";
+    document.getElementById("cb-title").textContent  = "Sign-in failed";
+    document.getElementById("cb-error").style.display = "";
+    const messages = {
+      orcid_token_failed: "Could not exchange your ORCID code. Please try again.",
+      orcid_no_id:        "ORCID did not return your iD. Please try again.",
+      orcid_no_email:     "Your ORCID profile has no public email. Please complete registration below.",
+      account_disabled:   "This account has been disabled. Contact support.",
+    };
+    document.getElementById("cb-error").textContent =
+      messages[error] || "An unexpected error occurred. Please try again.";
+    setTimeout(() => {
+      window.location.href = "login.html" + (error === "orcid_no_email"
+        ? "?tab=register" : "");
+    }, 3000);
+    return;
+  }
+
+  // Fetch the user profile with the token to populate the session properly
+  fetch("/api/users/me", {
+    headers: { Authorization: "Bearer " + token }
+  })
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(user => {
+    Auth.setSession(token, user);
+    const returnTo = sessionStorage.getItem("mta_return_to");
+    sessionStorage.removeItem("mta_return_to");
+    window.location.href = (returnTo && !returnTo.includes("login.html"))
+      ? returnTo : "dashboard.html";
+  })
+  .catch(() => {
+    // Token worked but profile fetch failed — still proceed
+    Auth.setSession(token, null);
+    window.location.href = "dashboard.html";
+  });
+})();
+</script>
+</body>
+</html>

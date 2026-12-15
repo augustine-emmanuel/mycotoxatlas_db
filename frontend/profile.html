@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MycoToxAtlas &mdash; My Profile</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>document.documentElement.className=localStorage.getItem("mta_theme")||"dark"</script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div id="offline-banner" class="offline-banner" hidden><span>You are offline.</span></div>
+<div class="app-layout">
+  <header class="topbar">
+    <a class="topbar-logo" href="index.html"><img src="logo.svg" width="28" height="28" alt="MycoToxAtlas &mdash; go to homepage"><span class="topbar-logo-text">Myco<span>Tox</span>Atlas</span></a>
+    <nav class="topbar-nav">
+      <a class="topbar-nav-link" href="index.html">Home</a>
+      <a class="topbar-nav-link" href="dashboard.html">Dashboard</a>
+      <a class="topbar-nav-link" href="submit.html">Submit Data</a>
+      <a class="topbar-nav-link" href="map.html">Regulations</a>
+      <a class="topbar-nav-link" href="explore.html">Explore</a>
+      <a class="topbar-nav-link" href="about.html">About</a>
+    </nav>
+    <button class="topbar-theme-btn" id="topbar-theme-btn" aria-label="Switch to light mode" title="Switch to light mode"></button>
+    <div class="user-chip-wrap" id="user-chip-wrap"></div>
+  </header>
+  <nav class="sidebar" id="app-nav"></nav>
+  <main class="main" id="main">
+    <div class="page-header"><h1 class="page-title">My Profile</h1><p class="page-subtitle">Manage your account information</p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px">
+      <div class="card">
+        <div class="card-title">Account Information</div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="p-name"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="p-email" disabled style="opacity:.6"></div>
+        <div class="form-group"><label>Institution</label><input type="text" id="p-institution"></div>
+        <div class="form-group"><label>Country</label><select id="p-country"><option value="">Select country</option></select></div>
+        <div class="form-group"><label>ORCID</label><input type="text" id="p-orcid" placeholder="0000-0000-0000-0000"></div>
+        <div class="form-group"><label>Bio</label><textarea id="p-bio" rows="4" placeholder="Short professional bio"></textarea></div>
+        <div class="form-group"><label>Role</label><div id="p-role" class="text-muted text-sm" style="padding:8px 0"></div></div>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Contribution Stats</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span class="text-muted">Total Studies</span><span class="td-mono" id="s-studies">&mdash;</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span class="text-muted">Approved</span><span class="td-mono text-lime" id="s-approved">&mdash;</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="text-muted">Pending</span><span class="td-mono" id="s-pending">&mdash;</span></div>
+        </div>
+        <div style="margin-top:16px">
+          <label class="checkbox-group" style="margin-bottom:10px">
+            <input type="checkbox" id="p-newsletter">
+            <span>Receive MycoToxAtlas newsletters and Brevo subscription updates</span>
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="p-leaderboard">
+            <span>Show me on the public leaderboard</span>
+          </label>
+          <button class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="saveLeaderboard()">Update</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="api.js"></script>
+<script src="js/shell.js"></script>
+<script src="nav.js"></script>
+<script src="js/internal-app.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/announcement-banner.js"></script>  <!-- after nav.js -->
+</body>
+</html>
