@@ -10,7 +10,7 @@ on:
     branches: ["redesign/institutional-light"]
     paths:
       - "frontend/**"
-      - ".github/workflows/frontend-smoke.yml"
+      - ".github/**"
 
 jobs:
   browser-smoke:
