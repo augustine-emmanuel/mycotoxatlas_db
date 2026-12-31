@@ -76,6 +76,36 @@ const assert = require("node:assert/strict");
       assert.ok(diagnostics.width <= 390, "Mobile " + route + " page overflows horizontally");
     }
 
+    await page.route("http://localhost:8000/api/v1/**", async route => {
+      const path = new URL(route.request().url()).pathname;
+      const fixtures = {
+        "/api/v1/ref/countries": [
+          { id: 1, name: "Nigeria", iso2: "NG", iso3: "NGA", is_african: true, au_region: "West" },
+          { id: 2, name: "Ghana", iso2: "GH", iso3: "GHA", is_african: true, au_region: "West" }
+        ],
+        "/api/v1/ref/toxins": [{ id: 1, abbreviation: "AFB1", name: "Aflatoxin B1" }],
+        "/api/v1/ref/commodities": [{ id: 5, name: "Maize", category: "cereals" }],
+        "/api/v1/regulatory/": [
+          { id: 11, country_id: 1, toxin_id: 1, commodity_id: 5, limit_value: 5, unit: "ug_per_kg", limit_type: "maximum_level", population_group: "general", is_codex: false },
+          { id: 12, country_id: 1, toxin_id: 1, commodity_id: 5, limit_value: 10, unit: "mg_per_kg", limit_type: "guidance_level", population_group: "general", is_codex: false },
+          { id: 13, country_id: 2, toxin_id: 1, commodity_id: 5, limit_value: 8, unit: "ug_per_kg", limit_type: "maximum_level", population_group: "general", is_codex: false },
+          { id: 14, country_id: null, toxin_id: 1, commodity_id: 5, limit_value: 4, unit: "ug_per_kg", limit_type: "maximum_level", population_group: "general", is_codex: true }
+        ]
+      };
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixtures[path] || []) });
+    });
+    await page.route("http://127.0.0.1:4173/countries.geojson", route => route.fulfill({
+      status: 200, contentType: "application/geo+json",
+      body: JSON.stringify({ type: "FeatureCollection", features: [] })
+    }));
+    await page.goto("http://127.0.0.1:4173/map.html", { waitUntil: "domcontentloaded" });
+    await page.locator("#atlas-national-rule-count").waitFor();
+    await page.waitForFunction(() => document.querySelector("#atlas-national-rule-count")?.textContent === "3");
+    assert.equal(await page.locator("#atlas-country-count").textContent(), "2");
+    assert.equal(await page.locator("#atlas-codex-value").textContent(), "1");
+    assert.match(await page.locator("#atlas-detail").innerText(), /National rule records[\\s\\S]*2/);
+    assert.match(await page.locator("#limits-table").innerText(), /Nigeria/);
+
     await page.goto("http://127.0.0.1:4173/profile.html", { waitUntil: "domcontentloaded" });
     await page.locator(".profile-layout").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
