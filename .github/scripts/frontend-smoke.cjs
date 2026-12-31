@@ -57,6 +57,26 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator(".shell-nav a[href='updates.html']").count(), 1);
     assert.equal(await page.locator(".home-hero-visual").getAttribute("role"), "img");
 
+    // Keyboard users should reach the skip link first and see a clear focus indicator.
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("skip-link")), true,
+      "The first keyboard stop should be the skip-to-content link");
+    const skipFocus = await page.locator(".skip-link").evaluate(el => ({
+      outlineStyle: getComputedStyle(el).outlineStyle,
+      outlineWidth: getComputedStyle(el).outlineWidth
+    }));
+    assert.notEqual(skipFocus.outlineStyle, "none", "Skip link must have a visible keyboard focus indicator");
+    assert.notEqual(skipFocus.outlineWidth, "0px", "Skip link focus indicator must have a visible width");
+
+    // Respect the operating system's reduced-motion preference.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const reducedMotionDuration = await page.locator(".home-pathway").first().evaluate(el =>
+      getComputedStyle(el).transitionDuration
+    );
+    assert.match(reducedMotionDuration, /0\.00001s|1e-05s/i,
+      "Decorative transitions should be reduced for users who request reduced motion");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
     const desktop = await page.evaluate(() => ({
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth
