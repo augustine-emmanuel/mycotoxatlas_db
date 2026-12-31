@@ -362,3 +362,86 @@ html.dark .result-tab.active { background:var(--surface3)!important; color:var(-
   .topbar-nav>* { flex:0 0 auto; }
   .topbar-nav-link { flex:0 0 auto; }
 }
+
+/* Final application-page refinement */
+.atlas-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.atlas-map-shell>.card-header { align-items:flex-start; gap:16px; flex-wrap:wrap; }
+.atlas-legend { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.atlas-legend-chip { padding:5px 8px; border-radius:5px; font-size:.7rem; }
+.atlas-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr); gap:18px; align-items:start; }
+.atlas-map-frame,#atlas-map { min-height:420px; }
+.atlas-map-frame { overflow:hidden; }
+.atlas-map-caption { color:var(--mta-muted); font-size:.78rem; line-height:1.5; padding:10px 2px 0; }
+.atlas-detail { min-width:0; padding:18px; }
+.atlas-detail-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.atlas-detail-header h3 { margin:4px 0 0; color:var(--mta-ink); font-size:1.2rem; letter-spacing:-.02em; }
+.atlas-detail-kicker { color:var(--mta-muted); font-size:.7rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+.atlas-detail-metric { padding:16px; margin-bottom:14px; border:1px solid var(--mta-line); border-radius:9px; background:#f5f8f6; }
+.atlas-detail-value { margin:6px 0; color:var(--mta-green); font-size:2rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.atlas-detail-note { color:var(--mta-muted); font-size:.76rem; line-height:1.5; }
+.atlas-detail-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--mta-line); }
+.atlas-detail-row:last-child { border-bottom:0; }
+.atlas-detail-row-title { color:var(--mta-ink); font-size:.9rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.detail-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr); gap:18px; align-items:start; }
+.meta-table { width:100%; }
+.meta-table th { width:34%; color:var(--mta-muted); font-weight:600; }
+.meta-table td { color:var(--mta-ink); overflow-wrap:anywhere; }
+.results-table,.samples-table { min-width:620px; border-collapse:collapse; }
+.samples-table th,.results-table th { color:var(--mta-muted); background:#f5f8f6; }
+.samples-table td,.results-table td { border-bottom:1px solid var(--mta-line); }
+.sample-card { border-color:var(--mta-line)!important; }
+.sc-hdr { padding:13px 10px; border-radius:7px; }
+.sc-hdr:hover { background:#f5f8f6; opacity:1; }
+.sc-title { color:var(--mta-ink); font-size:.9rem; }
+.sc-sub { color:var(--mta-muted); }
+.analysis-block,.notes-block,.cl-layer { border-color:var(--mta-line); border-radius:9px; }
+.score-pill { background:#f2f7f3; border-color:var(--mta-line); }
+.score-val,.cl-pts { color:var(--mta-green); }
+.cl-row { color:var(--mta-ink); padding:8px 0; }
+.review-bar { top:0; background:#fff; border-color:var(--mta-line); box-shadow:0 2px 8px rgba(24,58,41,.05); }
+.review-bar-title { color:var(--mta-ink); }
+.admin-tabs { border-bottom:1px solid var(--mta-line); }
+.admin-tab { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:9px 13px!important; border:1px solid transparent!important; color:var(--mta-muted)!important; background:transparent!important; font-size:.82rem!important; }
+.admin-tab:hover { color:var(--mta-green)!important; background:#f2f7f3!important; }
+.admin-tab.active { color:var(--mta-green)!important; background:#fff!important; border-color:var(--mta-line)!important; border-bottom-color:#fff!important; }
+.admin-panel>.card { margin-bottom:16px; }
+.admin-search-input { min-width:220px; }
+.table-wrap { max-width:100%; overflow-x:auto; border:1px solid var(--mta-line); border-radius:8px; }
+.table-wrap table { min-width:620px; border-collapse:collapse; }
+.table-wrap th { position:sticky; top:0; background:#f2f7f3; color:var(--mta-muted); font-size:.72rem; letter-spacing:.03em; text-transform:uppercase; }
+.table-wrap td,.table-wrap th { padding:10px 12px; border-bottom:1px solid var(--mta-line); }
+.table-wrap tr:last-child td { border-bottom:0; }
+.endpoint-card { scroll-margin-top:24px; }
+.doc-sidebar { position:sticky; top:20px; align-self:start; }
+.doc-sidebar a { display:block; padding:9px 11px; border-radius:6px; color:var(--mta-muted); text-decoration:none; font-size:.84rem; }
+.doc-sidebar a:hover { background:#f0f6f2; color:var(--mta-green); }
+.code-block { overflow-x:auto; border-radius:8px; }
+.params-table { min-width:620px; }
+.legal-card,.endpoint-card { min-width:0; }
+@media(max-width:1000px) {
+  .detail-layout,.atlas-layout { grid-template-columns:1fr; }
+  .doc-sidebar { position:static; display:flex; flex-wrap:wrap; gap:4px; }
+}
+@media(max-width:760px) {
+  .atlas-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .atlas-map-frame,#atlas-map { min-height:340px; }
+  .atlas-detail { padding:14px; }
+  .detail-layout { gap:14px; }
+  .review-bar { position:relative; margin:0 -14px 14px; padding:10px 14px; }
+  .admin-tabs { margin-bottom:14px; }
+  .admin-search-input { min-width:0; width:100%; }
+  .doc-sidebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .endpoint-card { padding:16px!important; }
+  .updates-article-grid { grid-template-columns:1fr!important; }
+}
+@media(max-width:440px) {
+  .atlas-summary-grid,.doc-sidebar { grid-template-columns:1fr; }
+}
+html.dark .atlas-detail-metric,html.dark .score-pill,html.dark .samples-table th,html.dark .results-table th,
+html.dark .table-wrap th,html.dark .sc-hdr:hover { background:var(--surface2)!important; }
+html.dark .atlas-detail-header h3,html.dark .atlas-detail-row-title,html.dark .meta-table td,
+html.dark .cl-row,html.dark .review-bar-title { color:var(--text)!important; }
+html.dark .atlas-detail,html.dark .table-wrap,html.dark .admin-tab.active { background:var(--surface)!important; border-color:var(--border)!important; }
+html.dark .atlas-detail-metric,html.dark .atlas-detail-row,html.dark .samples-table td,html.dark .results-table td { border-color:var(--border)!important; }
+html.dark .admin-tab.active { border-bottom-color:var(--surface)!important; }
+html.dark .review-bar { background:var(--surface)!important; border-color:var(--border)!important; }
