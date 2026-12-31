@@ -1,6 +1,6 @@
 // MycoToxAtlas Service Worker
 // Increment version on every deployment
-const CACHE_VERSION = '2.9';
+const CACHE_VERSION = '3.0';
 const CACHE_SHELL = `mta-shell-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
 
