@@ -157,12 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
         countryMap[country.id] = country;
       });
 
-      currentCodex = filteredLimits
-        .filter(function (limit) { return limit.is_codex; })
-        .sort(function (a, b) {
-          if (!!a.is_codex !== !!b.is_codex) return a.is_codex ? 1 : -1;
-          return String(a.country_id || "").localeCompare(String(b.country_id || ""));
-        });
+      currentCodex = filteredLimits.filter(function (limit) { return limit.is_codex; });
       currentAtlas = buildAtlasData(filteredLimits, countryMap);
 
       renderChoropleth(currentAtlas);
@@ -331,7 +326,16 @@ document.addEventListener("DOMContentLoaded", function () {
       '<div class="table-wrap"><table><thead><tr><th>Country</th><th>Limit Value</th><th>Unit</th><th>Type</th><th>Population</th><th>Codex</th></tr></thead><tbody>' +
       limits
         .slice()
-        .sort(function (a, b) { return a.limit_value - b.limit_value; })
+        .sort(function (a, b) {
+          if (!!a.is_codex !== !!b.is_codex) return a.is_codex ? 1 : -1;
+          const countryA = countryMap[a.country_id]?.name || "Codex";
+          const countryB = countryMap[b.country_id]?.name || "Codex";
+          const countryOrder = countryA.localeCompare(countryB);
+          if (countryOrder) return countryOrder;
+          const typeOrder = String(a.limit_type || "").localeCompare(String(b.limit_type || ""));
+          if (typeOrder) return typeOrder;
+          return String(a.population_group || "").localeCompare(String(b.population_group || ""));
+        })
         .map(function (limit) {
           return `<tr><td style="font-weight:500">${limit.is_codex ? '<span class="badge badge-blue">Codex Global</span>' : escHtml(countryMap[limit.country_id]?.name || "Unknown")}</td><td class="td-mono">${limit.limit_value}</td><td class="text-sm">${formatUnit(limit.unit)}</td><td class="text-sm">${escHtml(limit.limit_type?.replace(/_/g, " ") || "")}</td><td class="text-sm">${escHtml(limit.population_group || "general")}</td><td>${limit.is_codex ? '<span class="badge badge-blue">Yes</span>' : "—"}</td></tr>`;
         })
