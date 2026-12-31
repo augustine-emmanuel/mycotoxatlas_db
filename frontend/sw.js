@@ -1,6 +1,6 @@
 // MycoToxAtlas Service Worker
 // Increment version on every deployment
-const CACHE_VERSION = '1.8';
+const CACHE_VERSION = '1.9';
 const CACHE_SHELL = `mta-shell-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
 
@@ -8,7 +8,7 @@ const OFFLINE_PAGE = '/offline.html';
 const SHELL_FILES = [
   '/', '/index.html', '/login.html', '/verify.html', '/reset-password.html', '/home.html', '/dashboard.html', '/browse.html', '/explore.html', '/submit.html', '/studies.html', '/map.html', '/admin.html', '/profile.html', '/about.html', '/contact.html', '/terms.html', '/privacy.html', '/data-policy.html',
   OFFLINE_PAGE,
-  '/index.html', '/updates.html',
+  '/updates.html', '/search.html', '/study-detail.html', '/sample-detail.html', '/api-docs.html', '/api-access.html',
  '/styles.css', '/api.js', '/nav.js', '/manifest.json',
 
   '/css/base.css', '/css/layout.css', '/css/components.css', '/css/pages.css', '/css/institutional.css',
@@ -16,7 +16,7 @@ const SHELL_FILES = [
   '/js/main.js', '/js/auth.js', '/js/auth-verify.js', '/js/auth-reset.js', '/js/dashboard.js', '/js/submission.js', '/js/explore.js', '/js/internal-app.js', '/js/pwa.js', '/js/profile.js', '/js/studies.js', '/js/map.js', '/js/admin.js', '/js/tools-dropdown.js',
 
   '/risk_assessment_standalone.html',
-  '/public-nav.js',
+  '/public-nav.js', '/js/public-shell.js', '/js/shell.js', '/js/collaborators.js', '/js/announcement-banner.js', '/js/medium-widget.js', '/js/search.js',
 
   '/logo.svg', '/icon-192.png', '/icon-512.png'
 ];
