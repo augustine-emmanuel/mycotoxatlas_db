@@ -119,6 +119,23 @@ const assert = require("node:assert/strict");
       await page.locator(".topbar-nav").waitFor();
       assert.ok(await page.locator(".topbar-nav a[href='explore.html']").count() >= 1);
       assert.equal(await page.locator(".topbar-nav a[href='submit.html']").count(), 1);
+      if (route === "explore.html") {
+        for (const id of ["f-country", "f-toxin", "f-commodity", "f-stage", "f-exceedance"]) {
+          assert.equal(await page.locator("label[for='" + id + "']").count(), 1,
+            "Explore filter " + id + " should have a persistent visible label");
+        }
+        assert.equal(await page.getByRole("navigation", { name: "Search result pages" }).count(), 1,
+          "Explore pagination should be exposed as navigation");
+      }
+      if (route === "submit.html") {
+        const resultChoice = page.locator(".rt-radio input[type='radio']").first();
+        assert.ok(await resultChoice.count(), "Submission result type should include a radio input");
+        await resultChoice.focus();
+        assert.equal(await resultChoice.evaluate(el => document.activeElement === el), true,
+          "Submission result-type choices must remain keyboard focusable");
+        assert.notEqual(await resultChoice.evaluate(el => getComputedStyle(el).display), "none",
+          "Submission radio inputs must not be removed from keyboard navigation");
+      }
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(100);
       const diagnostics = await page.evaluate(() => ({
