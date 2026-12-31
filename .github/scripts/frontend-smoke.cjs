@@ -44,6 +44,17 @@ const assert = require("node:assert/strict");
     const updatesWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(updatesWidth <= 390, "Mobile updates page overflows horizontally");
 
+    for (const route of ["explore.html", "submit.html"]) {
+      await page.goto("http://127.0.0.1:4173/" + route, { waitUntil: "domcontentloaded" });
+      await page.locator(".topbar-nav").waitFor();
+      assert.equal(await page.locator(".topbar-nav a[href='explore.html']").count(), 1);
+      assert.equal(await page.locator(".topbar-nav a[href='submit.html']").count(), 1);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(100);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(width <= 390, "Mobile " + route + " page overflows horizontally");
+    }
+
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
     assert.equal(stylesheet.status(), 200);
     assert.deepEqual(errors, [], "Uncaught browser JavaScript errors detected");
