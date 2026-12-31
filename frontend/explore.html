@@ -59,35 +59,56 @@
 
     <!-- Filters -->
     <div class="card" style="padding:16px;margin-bottom:20px;">
-      <div class="filters-bar" style="margin-bottom:0;">
-        <select id="f-country" onchange="applyFiltersDebounced()">
-          <option value="">All Countries</option>
-        </select>
-        <select id="f-toxin" onchange="applyFiltersDebounced()">
-          <option value="">All Toxins</option>
-        </select>
-        <select id="f-commodity" onchange="applyFiltersDebounced()">
-          <option value="">All Commodities</option>
-        </select>
-        <select id="f-stage" onchange="applyFiltersDebounced()">
-          <option value="">All Stages</option>
-          <option value="pre_harvest">Pre-harvest</option>
-          <option value="at_harvest">At harvest</option>
-          <option value="storage">Storage</option>
-          <option value="processing">Processing</option>
-          <option value="retail">Retail</option>
-          <option value="consumer">Consumer</option>
-        </select>
-        <select id="f-exceedance" onchange="applyFiltersDebounced()">
-          <option value="">Any Compliance</option>
-          <option value="exceeds_national">Exceeds National Limit</option>
-          <option value="exceeds_codex">Exceeds Codex Limit</option>
-          <option value="compliant">Compliant</option>
-        </select>
-        <button class="btn btn-ghost btn-sm" onclick="clearFilters()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          Clear
+      <div class="explore-filter-heading">
+        <div>
+          <h2 id="filter-heading">Filter records</h2>
+          <p>Refine the results by country, toxin, commodity, sampling stage or compliance status.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="clearFilters()" aria-label="Clear all filters">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Clear filters
         </button>
+      </div>
+      <div class="filters-bar" style="margin-bottom:0;" role="group" aria-labelledby="filter-heading">
+        <div class="explore-filter-control">
+          <label for="f-country">Country</label>
+          <select id="f-country" onchange="applyFiltersDebounced()">
+            <option value="">All countries</option>
+          </select>
+        </div>
+        <div class="explore-filter-control">
+          <label for="f-toxin">Mycotoxin</label>
+          <select id="f-toxin" onchange="applyFiltersDebounced()">
+            <option value="">All toxins</option>
+          </select>
+        </div>
+        <div class="explore-filter-control">
+          <label for="f-commodity">Commodity</label>
+          <select id="f-commodity" onchange="applyFiltersDebounced()">
+            <option value="">All commodities</option>
+          </select>
+        </div>
+        <div class="explore-filter-control">
+          <label for="f-stage">Sampling stage</label>
+          <select id="f-stage" onchange="applyFiltersDebounced()">
+            <option value="">All stages</option>
+            <option value="pre_harvest">Pre-harvest</option>
+            <option value="at_harvest">At harvest</option>
+            <option value="storage">Storage</option>
+            <option value="processing">Processing</option>
+            <option value="retail">Retail</option>
+            <option value="consumer">Consumer</option>
+          </select>
+        </div>
+        <div class="explore-filter-control">
+          <label for="f-exceedance">Compliance status</label>
+          <select id="f-exceedance" onchange="applyFiltersDebounced()">
+            <option value="">Any status</option>
+            <option value="exceeds_national">Exceeds national limit</option>
+            <option value="exceeds_codex">Exceeds Codex limit</option>
+            <option value="compliant">Compliant</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -99,20 +120,20 @@
       </div>
 
       <!-- Pagination -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--border);">
-        <div style="font-size:.8rem;color:var(--text-dim);" id="page-info">Page 1</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-ghost btn-sm" onclick="prevPage()" id="btn-prev" disabled>← Prev</button>
-          <button class="btn btn-ghost btn-sm" onclick="nextPage()" id="btn-next">Next →</button>
+      <nav class="explore-pagination" aria-label="Search result pages">
+        <span id="page-info" aria-live="polite">Page 1</span>
+        <div class="explore-pagination-actions">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="prevPage()" id="btn-prev" disabled>Previous</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="nextPage()" id="btn-next">Next</button>
         </div>
-      </div>
+      </nav>
     </div>
 
     <!-- Detail panel -->
     <div id="detail-panel" class="card hidden" style="margin-top:20px;">
       <div class="card-header">
         <div class="card-title">Record Detail</div>
-        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('detail-panel').classList.add('hidden')">✕ Close</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('detail-panel').classList.add('hidden')" aria-label="Close record details">Close</button>
       </div>
       <div id="detail-content"></div>
     </div>
