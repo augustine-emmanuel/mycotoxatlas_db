@@ -78,7 +78,16 @@ const assert = require("node:assert/strict");
 
     await page.route("**/api/v1/**", async route => {
       const path = new URL(route.request().url()).pathname;
-      console.log("Mock API:", path);
+      console.log("Mock API:", route.request().method(), path);
+      const corsHeaders = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "authorization, content-type"
+      };
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({ status: 204, headers: corsHeaders });
+        return;
+      }
       const fixtures = {
         "/api/v1/ref/countries": [
           { id: 1, name: "Nigeria", iso2: "NG", iso3: "NGA", is_african: true, au_region: "West" },
@@ -93,7 +102,10 @@ const assert = require("node:assert/strict");
           { id: 14, country_id: null, toxin_id: 1, commodity_id: 5, limit_value: 4, unit: "ug_per_kg", limit_type: "maximum_level", population_group: "general", is_codex: true }
         ]
       };
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixtures[path] || []) });
+      await route.fulfill({
+        status: 200, contentType: "application/json", headers: corsHeaders,
+        body: JSON.stringify(fixtures[path] || [])
+      });
     });
     await page.route("http://127.0.0.1:4173/countries.geojson", route => route.fulfill({
       status: 200, contentType: "application/geo+json",
