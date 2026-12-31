@@ -5,7 +5,8 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({ headless: true });
   const errors = [];
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: "block" });
+    const page = await context.newPage();
     page.on("pageerror", error => errors.push(error.message));
     page.on("request", request => { if (request.url().includes("/api/v1/")) console.log("Browser API request:", request.method(), request.url()); });
     page.on("console", message => { if (message.type() === "error") console.log("Browser console error:", message.text()); });
