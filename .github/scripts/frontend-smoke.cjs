@@ -44,6 +44,16 @@ const assert = require("node:assert/strict");
     const updatesWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(updatesWidth <= 390, "Mobile updates page overflows horizontally");
 
+    await page.addInitScript(() => {
+      localStorage.setItem("mta_token", "browser-smoke-token");
+      localStorage.setItem("mta_user", JSON.stringify({
+        id: "browser-smoke-user",
+        full_name: "Browser Smoke",
+        email: "browser-smoke@example.test",
+        role: "researcher"
+      }));
+    });
+
     for (const route of ["explore.html", "submit.html"]) {
       await page.goto("http://127.0.0.1:4173/" + route, { waitUntil: "domcontentloaded" });
       await page.locator(".topbar-nav").waitFor();
