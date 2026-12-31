@@ -86,6 +86,20 @@ const assert = require("node:assert/strict");
     assert.ok(profileLayout.documentWidth <= 390, "Mobile profile page overflows horizontally");
     assert.equal(profileLayout.columns.trim().split(/\s+/).length, 1, "Profile cards should stack on mobile");
 
+    for (const route of ["map.html", "study-detail.html", "sample-detail.html", "api-docs.html"]) {
+      await page.goto("http://127.0.0.1:4173/" + route, { waitUntil: "domcontentloaded" });
+      await page.locator("main").waitFor();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(120);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(width <= 390, "Mobile " + route + " page overflows horizontally");
+      if (route === "map.html") {
+        assert.equal(await page.locator("#atlas-map").count(), 1);
+        assert.equal(await page.locator(".atlas-legend-title").textContent(), "Rule coverage");
+      }
+      if (route === "api-docs.html") assert.equal(await page.locator(".doc-sidebar").count(), 1);
+    }
+
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
     assert.equal(stylesheet.status(), 200);
     assert.deepEqual(errors, [], "Uncaught browser JavaScript errors detected");
