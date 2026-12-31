@@ -31,31 +31,31 @@
   </header>
   <nav class="sidebar" id="app-nav"></nav>
   <main class="main" id="main">
-    <div class="page-header"><h1 class="page-title">Regulatory Map</h1><p class="page-subtitle">National maximum permitted levels across Africa</p></div>
+    <div class="page-header"><h1 class="page-title">Regulatory Map</h1><p class="page-subtitle">Explore national regulatory rules and Codex references across Africa</p></div>
     <div class="card">
       <div class="card-title">Filter</div>
       <div class="form-row cols-3" style="margin:0">
-        <div class="form-group"><label>Toxin</label><select id="map-toxin"></select></div>
-        <div class="form-group"><label>Commodity</label><select id="map-commodity"></select></div>
+        <div class="form-group"><label for="map-toxin">Mycotoxin</label><select id="map-toxin"></select></div>
+        <div class="form-group"><label for="map-commodity">Commodity</label><select id="map-commodity"></select></div>
         <div style="align-self:flex-end;padding-bottom:14px"><button class="btn btn-primary" onclick="loadMapData()">Update Map</button></div>
       </div>
     </div>
 
     <div class="atlas-summary-grid" style="margin-top:16px">
       <div class="stat-card"><div class="stat-label">Countries With Rules</div><div class="stat-value" id="atlas-country-count">0</div><div class="stat-sub" id="atlas-country-sub">No active view</div></div>
-      <div class="stat-card blue"><div class="stat-label">Strictest Limit</div><div class="stat-value" id="atlas-strictest-value">--</div><div class="stat-sub" id="atlas-strictest-sub">Waiting for selection</div></div>
-      <div class="stat-card yellow"><div class="stat-label">Codex Benchmark</div><div class="stat-value" id="atlas-codex-value">--</div><div class="stat-sub" id="atlas-codex-sub">No Codex reference</div></div>
+      <div class="stat-card blue"><div class="stat-label">National Rules Recorded</div><div class="stat-value" id="atlas-strictest-value">--</div><div class="stat-sub" id="atlas-strictest-sub">Select a toxin to view coverage</div></div>
+      <div class="stat-card yellow"><div class="stat-label">Codex References</div><div class="stat-value" id="atlas-codex-value">--</div><div class="stat-sub" id="atlas-codex-sub">References for this toxin</div></div>
     </div>
 
     <div class="card atlas-map-shell" style="margin-top:16px">
       <div class="card-header">
         <div class="card-title">Africa Regulatory Atlas</div>
         <div class="atlas-legend" id="atlas-legend">
-          <span class="atlas-legend-title">Strictness</span>
-          <span class="atlas-legend-chip atlas-legend-1">Most permissive</span>
-          <span class="atlas-legend-chip atlas-legend-2">Moderate</span>
-          <span class="atlas-legend-chip atlas-legend-3">Tighter</span>
-          <span class="atlas-legend-chip atlas-legend-4">Strictest</span>
+          <span class="atlas-legend-title">Rule coverage</span>
+          <span class="atlas-legend-chip atlas-legend-1">Fewer records</span>
+          <span class="atlas-legend-chip atlas-legend-2">Some records</span>
+          <span class="atlas-legend-chip atlas-legend-3">More records</span>
+          <span class="atlas-legend-chip atlas-legend-4">Most records</span>
           <span class="atlas-legend-chip atlas-legend-missing">No national rule</span>
         </div>
       </div>
@@ -78,7 +78,7 @@
     </div>
 
     <div class="card" style="margin-top:16px">
-      <div class="card-title">Limit Comparison Table</div>
+      <div class="card-title">National and Codex Regulatory Records</div>
       <div id="limits-table"><div class="loading"><div class="spinner"></div>Loading...</div></div>
     </div>
   </main>
