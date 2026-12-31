@@ -13,6 +13,32 @@ const assert = require("node:assert/strict");
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "networkidle" });
     await page.locator("#home-title").waitFor();
+    const stylesheetAuditRoutes = [
+      "index.html", "404.html", "about.html", "admin.html", "api-access.html", "api-docs.html",
+      "auth-callback.html", "contact.html", "dashboard.html", "data-policy.html", "explore.html",
+      "login.html", "map.html", "offline.html", "privacy.html", "profile.html", "reset-password.html",
+      "sample-detail.html", "search.html", "studies.html", "study-detail.html", "submit.html",
+      "terms.html", "updates.html", "verify.html", "browse.html", "home.html", "risk_assessment_standalone.html"
+    ];
+    for (const route of stylesheetAuditRoutes) {
+      const response = await page.request.get("http://127.0.0.1:4173/" + route);
+      assert.equal(response.status(), 200, route + " should be available");
+      const html = await response.text();
+      const hrefs = [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
+        .map(match => match[0].match(/href=["']([^"']+)["']/i)?.[1])
+        .filter(Boolean);
+      const localHrefs = hrefs.filter(href => new URL(href, "http://127.0.0.1:4173/").origin === "http://127.0.0.1:4173");
+      for (const href of localHrefs) {
+        const cssResponse = await page.request.get(new URL(href, "http://127.0.0.1:4173/").href);
+        assert.equal(cssResponse.status(), 200, route + " references missing stylesheet " + href);
+      }
+      if (localHrefs.includes("css/base.css")) {
+        assert.ok(localHrefs.indexOf("styles.css") < localHrefs.indexOf("css/base.css"), route + " must load the foundation before shell CSS");
+      }
+      if (localHrefs.includes("css/institutional.css")) {
+        assert.ok(localHrefs.indexOf("css/institutional.css") > localHrefs.indexOf("styles.css"), route + " must load institutional styles after the foundation");
+      }
+    }
     const stylesheetOrder = await page.evaluate(() => [...document.styleSheets].map(sheet => new URL(sheet.href).pathname));
     assert.ok(stylesheetOrder.indexOf("/styles.css") < stylesheetOrder.indexOf("/css/base.css"), "Legacy foundation must load before shell styles");
     assert.equal(stylesheetOrder.at(-1), "/css/institutional.css", "Institutional layer must load last");
