@@ -460,13 +460,13 @@ html.dark .review-bar { background:var(--surface)!important; border-color:var(--
 }
 .explore-filter-heading h2 {
   margin:0;
-  color:var(--mta-ink);
+  color:var(--text);
   font-size:1rem;
   font-weight:700;
 }
 .explore-filter-heading p {
   margin:5px 0 0;
-  color:var(--mta-muted);
+  color:var(--text-muted);
   font-size:.82rem;
   line-height:1.5;
 }
@@ -480,7 +480,7 @@ html.dark .review-bar { background:var(--surface)!important; border-color:var(--
 }
 .explore-filter-control label {
   margin:0;
-  color:var(--mta-muted);
+  color:var(--text-muted);
   font-family:inherit;
   font-size:.75rem;
   font-weight:650;
@@ -500,7 +500,7 @@ html.dark .review-bar { background:var(--surface)!important; border-color:var(--
   gap:12px;
   padding:12px 20px;
   border-top:1px solid var(--mta-line);
-  color:var(--mta-muted);
+  color:var(--text-muted);
   font-size:.82rem;
 }
 .explore-pagination-actions {
