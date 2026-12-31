@@ -265,3 +265,6 @@ html.dark .updates-article-grid .medium-card,html.dark .updates-article-placehol
 
 .updates-brief-list .brief-title { display:block; padding:0; border:0; background:transparent; text-align:left; font:inherit; font-weight:700; cursor:pointer; }
 .updates-brief-list .brief-title:focus-visible { outline-offset:4px; }
+
+.home-heading-links { display:flex; align-items:center; flex-wrap:wrap; gap:18px; }
+@media(max-width:760px) { .home-heading-links { gap:14px; } }
