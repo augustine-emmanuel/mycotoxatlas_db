@@ -24,8 +24,9 @@ const assert = require("node:assert/strict");
       const response = await page.request.get("http://127.0.0.1:4173/" + route);
       assert.equal(response.status(), 200, route + " should be available");
       const html = await response.text();
-      const hrefs = [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
-        .map(match => match[0].match(/href=["']([^"']+)["']/i)?.[1])
+      const hrefs = html.split("<link").slice(1)
+        .filter(fragment => fragment.includes('rel="stylesheet"'))
+        .map(fragment => fragment.match(/href=["']([^"']+)["']/i)?.[1])
         .filter(Boolean);
       const localHrefs = hrefs.filter(href => new URL(href, "http://127.0.0.1:4173/").origin === "http://127.0.0.1:4173");
       for (const href of localHrefs) {
@@ -33,8 +34,8 @@ const assert = require("node:assert/strict");
         assert.equal(cssResponse.status(), 200, route + " references missing stylesheet " + href);
       }
       if (localHrefs.includes("styles.css")) {
-        assert.match(html, /<script src=["']js\\/theme-init\\.js["']><\\/script>/i, route + " should use the shared theme initialiser");
-        assert.doesNotMatch(html, /document\\.documentElement\\.className\\s*=\\s*localStorage\\.getItem\\(["']mta_theme/i, route + " should not duplicate theme initialisation inline");
+        assert.ok(html.includes('<script src="js/theme-init.js"></script>'), route + " should use the shared theme initialiser");
+        assert.ok(!html.includes("document.documentElement.className"), route + " should not duplicate theme initialisation inline");
       }
       if (localHrefs.includes("css/base.css")) {
         assert.ok(localHrefs.indexOf("styles.css") < localHrefs.indexOf("css/base.css"), route + " must load the foundation before shell CSS");
