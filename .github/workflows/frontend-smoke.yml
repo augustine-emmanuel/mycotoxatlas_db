@@ -1,0 +1,39 @@
+name: Frontend smoke tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-smoke.yml"
+  push:
+    branches: ["redesign/institutional-light"]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-smoke.yml"
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependency
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start frontend server
+        run: |
+          python -m http.server 4173 --directory frontend > /tmp/mta-http.log 2>&1 &
+          echo $! > /tmp/mta-http.pid
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/index.html >/dev/null && break
+            sleep 1
+          done
+      - name: Run desktop and mobile smoke tests
+        run: node .github/scripts/frontend-smoke.cjs
