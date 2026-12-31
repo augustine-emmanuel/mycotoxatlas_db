@@ -62,7 +62,7 @@ function _buildPublicNav() {
   const cur  = location.pathname.split("/").pop() || "index.html";
   const user = getUser();
   const dataPages = ["explore.html", "submit.html", "map.html", "studies.html", "search.html"];
-  const resourcePages = ["api-docs.html", "api-access.html", "data-policy.html", "contact.html"];
+  const resourcePages = ["updates.html", "api-docs.html", "api-access.html", "data-policy.html", "contact.html"];
   const dataActive = dataPages.includes(cur) ? " active" : "";
   const resourceActive = resourcePages.includes(cur) ? " active" : "";
 
@@ -96,6 +96,7 @@ function _buildPublicNav() {
     `)}
     ${dropWrap("sdrop-resources", "Resources", resourceActive, `
       ${ddItem("about.html", _PSVG.info, "About the platform")}
+      ${ddItem("updates.html", _PSVG.info, "Research updates")}
       ${ddItem("api-docs.html", _PSVG.chart, "API documentation")}
       ${ddItem("api-access.html", _PSVG.chart, "API access")}
       ${ddItem("data-policy.html", _PSVG.info, "Data policy")}
