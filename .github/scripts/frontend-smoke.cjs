@@ -7,6 +7,8 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     page.on("pageerror", error => errors.push(error.message));
+    page.on("request", request => { if (request.url().includes("/api/v1/")) console.log("Browser API request:", request.method(), request.url()); });
+    page.on("console", message => { if (message.type() === "error") console.log("Browser console error:", message.text()); });
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "networkidle" });
     await page.locator("#home-title").waitFor();
