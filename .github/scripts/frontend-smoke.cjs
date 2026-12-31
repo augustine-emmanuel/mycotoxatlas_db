@@ -32,6 +32,10 @@ const assert = require("node:assert/strict");
         const cssResponse = await page.request.get(new URL(href, "http://127.0.0.1:4173/").href);
         assert.equal(cssResponse.status(), 200, route + " references missing stylesheet " + href);
       }
+      if (localHrefs.includes("styles.css")) {
+        assert.match(html, /<script src=["']js\\/theme-init\\.js["']><\\/script>/i, route + " should use the shared theme initialiser");
+        assert.doesNotMatch(html, /document\\.documentElement\\.className\\s*=\\s*localStorage\\.getItem\\(["']mta_theme/i, route + " should not duplicate theme initialisation inline");
+      }
       if (localHrefs.includes("css/base.css")) {
         assert.ok(localHrefs.indexOf("styles.css") < localHrefs.indexOf("css/base.css"), route + " must load the foundation before shell CSS");
       }
