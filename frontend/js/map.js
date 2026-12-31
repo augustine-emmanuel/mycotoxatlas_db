@@ -220,13 +220,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Encode the number of stored national rules, not regulatory stringency.
     // Raw values cannot be ranked across unlike units and regulatory scopes.
-    const ranked = atlasData.slice().sort(function (a, b) {
-      return a.entries.length - b.entries.length;
-    });
+    const counts = atlasData.map(function (entry) { return entry.entries.length; });
+    const minCount = counts.length ? Math.min.apply(null, counts) : 0;
+    const maxCount = counts.length ? Math.max.apply(null, counts) : 0;
     const tierMap = {};
-    ranked.forEach(function (entry, index) {
-      const ratio = ranked.length <= 1 ? 1 : index / (ranked.length - 1);
-      tierMap[entry.country.iso2] = ratio < 0.25 ? 4 : ratio < 0.5 ? 3 : ratio < 0.75 ? 2 : 1;
+    atlasData.forEach(function (entry) {
+      const ratio = maxCount === minCount ? 0.5 : (entry.entries.length - minCount) / (maxCount - minCount);
+      tierMap[entry.country.iso2] = ratio < 0.25 ? 1 : ratio < 0.5 ? 2 : ratio < 0.75 ? 3 : 4;
     });
 
     if (leafletLayer) {
@@ -237,9 +237,9 @@ document.addEventListener("DOMContentLoaded", function () {
       style: function (feature) {
         const iso2 = feature.properties["ISO3166-1-Alpha-2"];
         const tier = tierMap[iso2];
-        const fillColor = tier === 4 ? "#e05050" : tier === 3 ? "#7ec850" : tier === 2 ? "#c8d44a" : tier === 1 ? "#4ea8de" : "#203728";
+        const fillColor = tier === 4 ? "#14513a" : tier === 3 ? "#287f58" : tier === 2 ? "#8bc8a1" : tier === 1 ? "#dceee4" : "#d9e2dc";
         return {
-          color: "#102116",
+          color: "#ffffff",
           weight: 1.2,
           fillColor: fillColor,
           fillOpacity: tier ? 0.72 : 0.28,
@@ -347,8 +347,8 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("atlas-country-sub").textContent = atlasData.length
       ? "African countries with at least one national rule"
       : "No national rules for the active filter";
-    document.getElementById("atlas-strictest-value").textContent = String(nationalRuleCount);
-    document.getElementById("atlas-strictest-sub").textContent = "National records for the selected filter";
+    document.getElementById("atlas-national-rule-count").textContent = String(nationalRuleCount);
+    document.getElementById("atlas-national-rule-caption").textContent = "National records for the selected filter";
     document.getElementById("atlas-codex-value").textContent = String(codexData.length);
     document.getElementById("atlas-codex-sub").textContent = codexData.length
       ? "Codex records for the selected toxin and commodity"
