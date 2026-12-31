@@ -1,32 +1,56 @@
-# Frontend CSS structure
+# Frontend stylesheet architecture
 
-The frontend currently has two page families. Keep their entry points explicit until the legacy stylesheet can be safely decomposed.
+This folder contains the shared CSS layers used by the MycoToxAtlas frontend. Keep stylesheet order explicit in HTML; do not reintroduce CSS `@import` for local stylesheets.
 
-## Internal application pages
+## Stylesheet responsibilities
 
-Pages such as the dashboard, submission workflow, explore, map, studies, profile and admin load:
+| File | Responsibility | Current status |
+|---|---|---|
+| `../styles.css` | Legacy global foundation: theme variables, reset, shared controls, application shell, tables, maps, and older page-specific rules. | Still the primary foundation for application pages. Migrate rules out incrementally, only after checking all consumers. |
+| `base.css` | Public/auth shell page background and minimum-height rules. | Deliberately small; it is not the global reset or token file. |
+| `layout.css` | Public shell navigation, section layout, and footer. | Shared by public information pages. |
+| `components.css` | Shared public/auth components such as cards, metrics, and form presentation. | Shared component layer. |
+| `pages.css` | Page-specific presentation for public information, research updates, and related pages. | Keep page-only selectors here rather than expanding the global foundation. |
+| `institutional.css` | Institutional design tokens and the final visual compatibility layer for public and application pages. | Loads last where used; contains legacy overrides that should be reduced gradually. |
 
-1. `styles.css` — existing application foundation, layout, components and page styles.
-2. `css/institutional.css` — institutional light-theme presentation overrides.
+## Page loading patterns
 
-Do not remove `styles.css` while these pages depend on its selectors and variables.
+### Public shell and information pages
 
-## Modular/public pages
+Load in this order:
 
-Pages such as the homepage, search, research updates, about, API information, login and policy pages load:
+1. `styles.css`
+2. `css/base.css`
+3. `css/layout.css`
+4. `css/components.css`
+5. `css/pages.css`
+6. `css/institutional.css`
 
-1. `css/base.css` — compatibility entry point; imports `../styles.css` for the shared foundation.
-2. `css/layout.css` — public shell and layout patterns.
-3. `css/components.css` — reusable components.
-4. `css/pages.css` — page-level patterns.
-5. `css/institutional.css` — final institutional theme overrides.
+This preserves the previous cascade while avoiding the indirect CSS import that used to be hidden inside `base.css`.
 
-Do not add a separate `styles.css` link to pages that already load `base.css`; that would load the foundation twice. The homepage duplicate has been removed.
+### Application pages
 
-## Consolidation rules
+Load `styles.css` followed by `css/institutional.css`. Add page-specific stylesheets only when the page genuinely needs them. The application shell and several older page-specific rules still live in the legacy foundation; do not remove them until the affected pages have been migrated and tested.
 
-- Load `institutional.css` last so the theme remains the final presentation layer.
-- Keep page scripts, IDs, form names, data attributes and API contracts unchanged during CSS-only work.
-- Move rules out of `institutional.css` only after confirming that the destination stylesheet is loaded by every affected page.
-- Do not delete legacy selectors based only on a search for class names; JavaScript may create elements dynamically.
-- A future migration can split `styles.css` into genuine foundation, layout, component and page modules. Do that as a separate, tested change rather than combining it with visual redesign work.
+### Special pages
+
+- `offline.html` uses the global foundation and institutional layer, with a minimal standalone layout.
+- `auth-callback.html` uses the foundation plus its small inline callback layout.
+- `browse.html` and `home.html` are redirects, not independent styled pages.
+- `risk_assessment_standalone.html` is a self-contained tool with its own design system. Keep it isolated unless a separate integration is explicitly planned.
+
+## Change rules
+
+- Keep the order above explicit in each HTML document.
+- Do not add local CSS `@import` chains; use ordered `<link rel="stylesheet">` elements.
+- Put reusable layout, component, and page rules in their corresponding files.
+- Keep global tokens and reset rules in the foundation until a deliberate migration replaces them.
+- Avoid adding new `!important` declarations to `institutional.css`; prefer correcting selector scope or source order.
+- When migrating a selector out of `styles.css`, search all HTML and JavaScript consumers, test light and dark themes, and run desktop/mobile browser checks before deleting the legacy rule.
+- Do not consolidate or delete files solely to reduce the number of files. Preserve a clear dependency graph and predictable cascade first.
+
+## Known technical debt
+
+- `styles.css` remains a large legacy foundation and contains both shared and page-specific rules.
+- `institutional.css` currently uses many high-priority overrides to bridge older components to the institutional design.
+- The next stylesheet refactor should extract well-bounded components from the legacy file, not split it mechanically by line count.

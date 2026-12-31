@@ -13,6 +13,12 @@ const assert = require("node:assert/strict");
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "networkidle" });
     await page.locator("#home-title").waitFor();
+    const stylesheetOrder = await page.evaluate(() => [...document.styleSheets].map(sheet => new URL(sheet.href).pathname));
+    assert.ok(stylesheetOrder.indexOf("/styles.css") < stylesheetOrder.indexOf("/css/base.css"), "Legacy foundation must load before shell styles");
+    assert.equal(stylesheetOrder.at(-1), "/css/institutional.css", "Institutional layer must load last");
+    const baseStyles = await page.request.get("http://127.0.0.1:4173/css/base.css");
+    assert.equal(baseStyles.status(), 200);
+    assert.doesNotMatch(await baseStyles.text(), /@import/i, "Shell stylesheet must not import the legacy foundation");
     assert.match(await page.title(), /MycoToxAtlas/);
     assert.equal(await page.locator(".home-pathway").count(), 4);
     assert.equal(await page.locator(".shell-nav").count(), 1);
@@ -149,6 +155,21 @@ const assert = require("node:assert/strict");
         assert.equal(await page.locator(".atlas-legend-title").textContent(), "Rule coverage");
       }
       if (route === "api-docs.html") assert.equal(await page.locator(".doc-sidebar").count(), 1);
+    }
+
+    await page.evaluate(() => localStorage.removeItem("mta_theme"));
+    for (const route of ["404.html", "reset-password.html", "verify.html", "offline.html"]) {
+      await page.goto("http://127.0.0.1:4173/" + route, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => [...document.styleSheets].some(sheet => sheet.href && new URL(sheet.href).pathname === "/css/institutional.css"));
+      const pageState = await page.evaluate(() => ({
+        theme: document.documentElement.className,
+        width: document.documentElement.scrollWidth,
+        viewport: window.innerWidth,
+        institutionalLayer: [...document.styleSheets].some(sheet => sheet.href && new URL(sheet.href).pathname === "/css/institutional.css")
+      }));
+      assert.equal(pageState.theme, "light", route + " should respect the light theme default");
+      assert.ok(pageState.width <= pageState.viewport, route + " should not overflow horizontally");
+      assert.equal(pageState.institutionalLayer, true, route + " should load the institutional design layer");
     }
 
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
