@@ -65,6 +65,16 @@ const assert = require("node:assert/strict");
       assert.ok(width <= 390, "Mobile " + route + " page overflows horizontally");
     }
 
+    await page.goto("http://127.0.0.1:4173/profile.html", { waitUntil: "domcontentloaded" });
+    await page.locator(".profile-layout").waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const profileLayout = await page.evaluate(() => ({
+      documentWidth: document.documentElement.scrollWidth,
+      columns: getComputedStyle(document.querySelector(".profile-layout")).gridTemplateColumns
+    }));
+    assert.ok(profileLayout.documentWidth <= 390, "Mobile profile page overflows horizontally");
+    assert.equal(profileLayout.columns.trim().split(/\\s+/).length, 1, "Profile cards should stack on mobile");
+
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
     assert.equal(stylesheet.status(), 200);
     assert.deepEqual(errors, [], "Uncaught browser JavaScript errors detected");
