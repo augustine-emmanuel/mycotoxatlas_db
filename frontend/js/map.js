@@ -159,14 +159,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
       currentCodex = filteredLimits
         .filter(function (limit) { return limit.is_codex; })
-        .sort(function (a, b) { return a.limit_value - b.limit_value; });
+        .sort(function (a, b) {
+          if (!!a.is_codex !== !!b.is_codex) return a.is_codex ? 1 : -1;
+          return String(a.country_id || "").localeCompare(String(b.country_id || ""));
+        });
       currentAtlas = buildAtlasData(filteredLimits, countryMap);
 
       renderChoropleth(currentAtlas);
       renderTable(filteredLimits, countryMap);
       updateSummary(currentAtlas, currentCodex);
       if (currentAtlas.length) {
-        renderCountryDetail(currentAtlas.slice().sort(function (a, b) { return a.strictest.limit_value - b.strictest.limit_value; })[0], currentCodex);
+        renderCountryDetail(currentAtlas.slice().sort(function (a, b) { return b.entries.length - a.entries.length; })[0]);
       } else {
         renderEmptyDetail();
       }
@@ -189,12 +192,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     return Object.keys(grouped)
       .map(function (countryId) {
-        const entries = grouped[countryId].sort(function (a, b) { return a.limit_value - b.limit_value; });
-        return {
-          country: countryMap[countryId],
-          strictest: entries[0],
-          entries: entries,
-        };
+        const entries = grouped[countryId].slice().sort(function (a, b) {
+          const typeOrder = String(a.limit_type || "").localeCompare(String(b.limit_type || ""));
+          if (typeOrder) return typeOrder;
+          return String(a.population_group || "").localeCompare(String(b.population_group || ""));
+        });
+        return { country: countryMap[countryId], entries: entries };
       })
       .filter(function (entry) { return !!entry.country; });
   }
@@ -215,8 +218,10 @@ document.addEventListener("DOMContentLoaded", function () {
       atlasByIso[entry.country.iso2] = entry;
     });
 
+    // Encode the number of stored national rules, not regulatory stringency.
+    // Raw values cannot be ranked across unlike units and regulatory scopes.
     const ranked = atlasData.slice().sort(function (a, b) {
-      return a.strictest.limit_value - b.strictest.limit_value;
+      return a.entries.length - b.entries.length;
     });
     const tierMap = {};
     ranked.forEach(function (entry, index) {
@@ -245,7 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const entry = atlasByIso[iso2];
         const name = feature.properties.name || iso2;
 
-        layer.bindTooltip(entry ? (name + ": " + entry.strictest.limit_value + " " + formatUnit(entry.strictest.unit)) : (name + ": no national rule"), {
+        layer.bindTooltip(entry ? (name + ": " + entry.entries.length + " national rule record(s)") : (name + ": no national rule"), {
           sticky: true,
         });
 
@@ -257,7 +262,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         layer.on("click", function () {
           if (entry) {
-            renderCountryDetail(entry, currentCodex);
+            renderCountryDetail(entry);
           } else {
             renderNoRuleDetail(name, iso2);
           }
@@ -274,10 +279,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  function renderCountryDetail(entry, codexData) {
+  function renderCountryDetail(entry) {
     const detail = document.getElementById("atlas-detail");
-    const codex = codexData.length ? codexData[0] : null;
-    const stricterThanCodex = codex ? entry.strictest.limit_value < codex.limit_value : null;
     detail.innerHTML = `
       <div class="atlas-detail-header">
         <div>
@@ -287,32 +290,20 @@ document.addEventListener("DOMContentLoaded", function () {
         <span class="badge badge-grey">${escHtml(entry.country.iso3)}</span>
       </div>
       <div class="atlas-detail-metric">
-        <div class="stat-label">Strictest national rule</div>
-        <div class="atlas-detail-value">${entry.strictest.limit_value} ${formatUnit(entry.strictest.unit)}</div>
-        <div class="atlas-detail-note">${escHtml((entry.strictest.limit_type || "limit").replace(/_/g, " "))} for ${escHtml(entry.strictest.population_group || "general population")}</div>
+        <div class="stat-label">National rule records</div>
+        <div class="atlas-detail-value">${entry.entries.length}</div>
+        <div class="atlas-detail-note">Records for the selected toxin and commodity filter. This count does not indicate regulatory strictness.</div>
       </div>
-      <div class="atlas-detail-comparison">
-        <div class="atlas-compare-card">
-          <div class="stat-label">National</div>
-          <div class="atlas-compare-value">${entry.strictest.limit_value}</div>
-          <div class="atlas-detail-note">${formatUnit(entry.strictest.unit)}</div>
-        </div>
-        <div class="atlas-compare-card">
-          <div class="stat-label">Codex</div>
-          <div class="atlas-compare-value">${codex ? codex.limit_value : "—"}</div>
-          <div class="atlas-detail-note">${codex ? formatUnit(codex.unit) : "No reference"}</div>
-        </div>
-      </div>
-      <div class="note-box" style="margin:0 0 16px 0">${codex ? (stricterThanCodex ? "This national rule is stricter than the current Codex benchmark for the selected toxin." : "This national rule is aligned with or more permissive than the current Codex benchmark for the selected toxin.") : "No Codex reference is available for the current toxin selection."}</div>
-      <div class="card-title" style="margin-bottom:10px">Country rule set</div>
+      <div class="note-box" style="margin:0 0 16px 0">Limits are listed with their original units and regulatory scope. Values are not ranked or compared here because their units, commodity coverage and limit types may differ.</div>
+      <div class="card-title" style="margin-bottom:10px">National rule set</div>
       <div class="atlas-detail-list">
         ${entry.entries.map(function (limit) {
           return `<div class="atlas-detail-row">
             <div>
-              <div class="atlas-detail-row-title">${limit.limit_value} ${formatUnit(limit.unit)}</div>
+              <div class="atlas-detail-row-title">${escHtml(String(limit.limit_value))} ${formatUnit(limit.unit)}</div>
               <div class="atlas-detail-note">${escHtml((limit.limit_type || "limit").replace(/_/g, " "))} · ${escHtml(limit.population_group || "general")}</div>
             </div>
-            <span class="badge ${limit.is_codex ? "badge-blue" : "badge-green"}">${limit.is_codex ? "Codex" : "National"}</span>
+            <span class="badge badge-green">National</span>
           </div>`;
         }).join("")}
       </div>`;
@@ -349,23 +340,19 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function updateSummary(atlasData, codexData) {
+    const nationalRuleCount = atlasData.reduce(function (sum, entry) {
+      return sum + entry.entries.length;
+    }, 0);
     document.getElementById("atlas-country-count").textContent = String(atlasData.length);
-    document.getElementById("atlas-country-sub").textContent = atlasData.length ? "African countries with national rules in this view" : "No national rules for the active filter";
-    if (atlasData.length) {
-      const strictest = atlasData.slice().sort(function (a, b) { return a.strictest.limit_value - b.strictest.limit_value; })[0];
-      document.getElementById("atlas-strictest-value").textContent = strictest.strictest.limit_value;
-      document.getElementById("atlas-strictest-sub").textContent = strictest.country.name + " · " + formatUnit(strictest.strictest.unit);
-    } else {
-      document.getElementById("atlas-strictest-value").textContent = "--";
-      document.getElementById("atlas-strictest-sub").textContent = "Waiting for data";
-    }
-    if (codexData.length) {
-      document.getElementById("atlas-codex-value").textContent = codexData[0].limit_value;
-      document.getElementById("atlas-codex-sub").textContent = "Codex reference · " + formatUnit(codexData[0].unit);
-    } else {
-      document.getElementById("atlas-codex-value").textContent = "--";
-      document.getElementById("atlas-codex-sub").textContent = "No Codex reference";
-    }
+    document.getElementById("atlas-country-sub").textContent = atlasData.length
+      ? "African countries with at least one national rule"
+      : "No national rules for the active filter";
+    document.getElementById("atlas-strictest-value").textContent = String(nationalRuleCount);
+    document.getElementById("atlas-strictest-sub").textContent = "National records for the selected filter";
+    document.getElementById("atlas-codex-value").textContent = String(codexData.length);
+    document.getElementById("atlas-codex-sub").textContent = codexData.length
+      ? "Codex records for the selected toxin and commodity"
+      : "No Codex reference for this filter";
   }
 
   function formatUnit(unit) {
