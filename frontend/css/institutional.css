@@ -201,3 +201,31 @@ label { color:#355b48; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Dark theme remains available when explicitly selected. */
+html.dark body { background:var(--bg); color:var(--text); }
+html.dark .card,html.dark .stat-card,html.dark .panel,html.dark .metric-cell,
+html.dark .home-metric-grid,html.dark .home-pathway,html.dark .home-partner-logos,
+html.dark .pane-left>section,html.dark .pane-right>section,html.dark .collaborators-section {
+  background:var(--surface)!important; border-color:var(--border)!important; color:var(--text);
+}
+html.dark .page-title,html.dark .card-title,html.dark .stat-value,html.dark .metric-value,
+html.dark .home-section-heading h2,html.dark .home-purpose h2,html.dark .home-contribute h2,
+html.dark .home-pathway-title,html.dark .home-purpose-list h3 { color:var(--text)!important; }
+html.dark .page-subtitle,html.dark .stat-label,html.dark .dash-empty,html.dark label,
+html.dark .home-lead,html.dark .home-hero-note,html.dark .home-data-freshness,
+html.dark .home-metric-label,html.dark .home-pathway-copy,html.dark .home-purpose-intro>p:not(.home-kicker),
+html.dark .home-purpose-list p,html.dark .home-contribute p:not(.home-kicker) { color:var(--text-muted)!important; }
+html.dark .home-hero h1 { color:#e5f1e9; }
+html.dark .home-metrics,html.dark .home-explore,html.dark .home-purpose { border-color:var(--border); }
+html.dark .home-metric { border-color:var(--border); }
+html.dark .home-contribute { background:var(--surface2); border-color:var(--border); }
+html.dark .home-purpose-list article,html.dark .home-purpose-list article:first-child { border-color:var(--border); }
+html.dark input,html.dark select,html.dark textarea { background:var(--surface2)!important; color:var(--text)!important; border-color:var(--border)!important; }
+html.dark .sidebar { background:var(--surface)!important; border-color:var(--border)!important; }
+html.dark .sidebar a { color:var(--text-muted)!important; }
+html.dark .sidebar a.active,html.dark .sidebar a[aria-current=page] { background:var(--surface2)!important; color:var(--text)!important; }
+html.dark .shell-dropdown { background:var(--surface)!important; border-color:var(--border)!important; }
+html.dark .shell-dd-item { color:var(--text)!important; }
+html.dark .shell-dd-item[href]:hover { background:var(--surface2)!important; }
