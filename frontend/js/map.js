@@ -274,7 +274,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (africaFeatures.length) {
       leafletMap.fitBounds(leafletLayer.getBounds(), { padding: [18, 18] });
       document.getElementById("atlas-map-caption").textContent = atlasData.length
-        ? "Hosted geometry loaded. Tap a country polygon to inspect its strictest national rule."
+        ? "Hosted geometry loaded. Select a country to inspect its recorded national rules."
         : "Hosted geometry loaded, but there are no national rules for this filter.";
     }
   }
