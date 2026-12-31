@@ -147,88 +147,19 @@ function _loadExceedanceChart() {
   var scopeEl = document.getElementById("exceed-scope");
   if (!el) return;
 
-  Promise.all([
-    API.getResults({ limit: 200 }),
-    API.getRegulatoryLimits({ limit: 1000 }),
-    API.toxins(),
-  ])
-    .then(function (data) {
-      var results = Array.isArray(data[0]) ? data[0] : (data[0].items || []);
-      var limits  = Array.isArray(data[1]) ? data[1] : (data[1].items || []);
-      var toxins  = Array.isArray(data[2]) ? data[2] : [];
-      var toxinNames = {};
-      toxins.forEach(function (toxin) {
-        toxinNames[String(toxin.id)] = toxin.abbreviation || toxin.name || ("Toxin " + toxin.id);
-      });
-
-      if (!results.length) {
-        el.innerHTML = '<div class="dash-empty">No result data yet.</div>';
-        return;
-      }
-
-      // Lowest available limit per toxin across countries/commodities.
-      var limitMap = {};
-      limits.forEach(function (lim) {
-        var key = lim.toxin_id != null ? String(lim.toxin_id) : (lim.toxin_name || lim.toxin || "").toLowerCase();
-        if (!key) return;
-        var v = parseFloat(lim.limit_value || 0);
-        if (!limitMap[key] || v < limitMap[key]) limitMap[key] = v;
-      });
-
-      var toxinData = {};
-      results.forEach(function (r) {
-        var toxinId = r.toxin_id != null ? String(r.toxin_id) : "";
-        var tox = toxinNames[toxinId] || (r.toxin_name || r.toxin || "Unknown").trim();
-        var key = toxinId || tox.toLowerCase();
-        if (!toxinData[key]) toxinData[key] = { label: tox, total: 0, exceed: 0 };
-        toxinData[key].total++;
-        var val = parseFloat(
-          r.concentration_mean != null ? r.concentration_mean :
-          r.concentration != null ? r.concentration :
-          r.value != null ? r.value : 0
-        );
-        var limit = limitMap[toxinId] || limitMap[tox.toLowerCase()];
-        if (limit && val > limit) toxinData[key].exceed++;
-      });
-
-      var toxinKeys = Object.keys(toxinData).sort(function (a, b) {
-        return toxinData[b].exceed - toxinData[a].exceed;
-      }).slice(0, 8);
-
-      if (scopeEl) scopeEl.textContent = "last " + results.length + " results";
-
-      var maxPct = 0;
-      toxinKeys.forEach(function (t) {
-        var d = toxinData[t];
-        var pct = d.total ? Math.round((d.exceed / d.total) * 100) : 0;
-        if (pct > maxPct) maxPct = pct;
-      });
-
-      el.innerHTML = toxinKeys.map(function (tox) {
-        var d    = toxinData[tox];
-        var pct  = d.total ? Math.round((d.exceed / d.total) * 100) : 0;
-        var cls  = pct >= 50 ? "high" : pct >= 20 ? "medium" : "low";
-        var barW = maxPct ? Math.round((pct / maxPct) * 100) : pct;
-        var label = d.label || tox;
-        return (
-          '<div class="exceed-row">' +
-          '<div class="exceed-label" title="' + _esc(label) + '">' + _esc(label) + "</div>" +
-          '<div class="exceed-track">' +
-          '<div class="exceed-fill ' + cls + '" style="width:' + barW + '%;"></div>' +
-          "</div>" +
-          '<div class="exceed-pct">' + pct + "%</div>" +
-          "</div>"
-        );
-      }).join("") +
-      '<div style="margin-top:6px;font-size:.7rem;color:var(--text-muted);">' +
-      "% exceeding lowest available regulatory limit</div>";
-    })
-    .catch(function (err) {
-      console.error("[dashboard] exceedance:", err);
-      el.innerHTML = '<div class="dash-error">\u26A0 Could not load exceedance data.</div>';
-    });
+  // Do not publish an exceedance percentage until each result can be matched
+  // to a regulatory limit with compatible toxin, commodity, jurisdiction,
+  // unit and applicable context. A lowest-limit-per-toxin comparison is
+  // not scientifically defensible across heterogeneous records.
+  if (scopeEl) scopeEl.textContent = "contextual validation pending";
+  el.innerHTML =
+    '<div class="dash-empty">' +
+    '<strong>Exceedance estimates are temporarily withheld.</strong><br>' +
+    'A valid comparison must match each result to an applicable limit by ' +
+    'toxin, commodity, country or jurisdiction, unit and regulatory context. ' +
+    'The platform will not report percentages until these conditions are checked.' +
+    '</div>';
 }
-
 
 
 // ─── Recent studies ───────────────────────────────────────────────────────────
