@@ -524,23 +524,19 @@
   async function init() {
     initThemeToggle();
     updateAuthEntry();
-    const isHomepage = !!byId("stat-samples");
-    if (!isHomepage) return;
-
-    // Keep the public homepage focused on discovery and platform purpose.
-    // Optional legacy widgets are initialised only on pages that still host them.
+    // Initialise only the widgets present on the current page.
     if (byId("newsletter-modal")) bindModalEvents();
-    if (byId("carousel-track")) initLandingCarousel();
     if (byId("stat-samples")) loadWeeklyStats();
     if (byId("leaderboard-panel")) loadLeaderboard();
     if (byId("newsletters-grid")) loadNewsletters();
+    if (byId("carousel-track")) initLandingCarousel();
 
     if (byId("reg-toxin-select")) {
       try {
         await loadReferenceData();
         initRegulatorySelector();
       } catch (error) {
-        console.warn("Unable to load reference data", error);
+        console.warn("[homepage] regulatory preview unavailable", error);
         const list = byId("reg-preview-list");
         if (list) list.innerHTML = '<div class="empty-state">Reference data unavailable for regulatory preview.</div>';
       }
