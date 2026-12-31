@@ -7,36 +7,47 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     page.on("pageerror", error => errors.push(error.message));
+
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "networkidle" });
     await page.locator("#home-title").waitFor();
     assert.match(await page.title(), /MycoToxAtlas/);
-    assert.equal(await page.locator(".home-hero").count(), 1);
     assert.equal(await page.locator(".home-pathway").count(), 4);
     assert.equal(await page.locator(".shell-nav").count(), 1);
     assert.equal(await page.locator(".home-hero h1").isVisible(), true);
+    assert.equal(await page.locator(".shell-nav a[href='updates.html']").count(), 1);
+    assert.equal(await page.locator(".home-hero-visual").getAttribute("role"), "img");
+
     const desktop = await page.evaluate(() => ({
       documentWidth: document.documentElement.scrollWidth,
-      viewportWidth: window.innerWidth,
-      heroColumns: getComputedStyle(document.querySelector(".home-hero")).gridTemplateColumns
+      viewportWidth: window.innerWidth
     }));
-    assert.ok(desktop.documentWidth <= desktop.viewportWidth, "Desktop layout overflows horizontally");
+    assert.ok(desktop.documentWidth <= desktop.viewportWidth, "Desktop homepage overflows horizontally");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
     const mobile = await page.evaluate(() => ({
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
-      heroColumns: getComputedStyle(document.querySelector(".home-hero")).gridTemplateColumns,
-      pathwayColumns: getComputedStyle(document.querySelector(".home-pathway-grid")).gridTemplateColumns
+      heroColumns: getComputedStyle(document.querySelector(".home-hero")).gridTemplateColumns
     }));
-    assert.ok(mobile.documentWidth <= mobile.viewportWidth, "Mobile layout overflows horizontally");
+    assert.ok(mobile.documentWidth <= mobile.viewportWidth, "Mobile homepage overflows horizontally");
     assert.equal(await page.locator(".home-actions a").first().isVisible(), true);
-    assert.equal(await page.locator(".home-pathway").count(), 4);
+
+    await page.locator("#theme-toggle").click();
+    assert.equal(await page.locator("html").getAttribute("class"), "dark", "Theme toggle should remain functional");
+
+    await page.goto("http://127.0.0.1:4173/updates.html", { waitUntil: "networkidle" });
+    assert.match(await page.title(), /Research updates/);
+    assert.equal(await page.locator("#newsletters-grid").count(), 1);
+    assert.equal(await page.locator("#medium_grid").count(), 1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const updatesWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(updatesWidth <= 390, "Mobile updates page overflows horizontally");
 
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
     assert.equal(stylesheet.status(), 200);
     assert.deepEqual(errors, [], "Uncaught browser JavaScript errors detected");
-    console.log(JSON.stringify({ desktop, mobile, pageErrors: errors }, null, 2));
+    console.log(JSON.stringify({ desktop, mobile, updatesWidth, pageErrors: errors }, null, 2));
   } finally {
     await browser.close();
   }
