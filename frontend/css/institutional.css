@@ -284,7 +284,6 @@ html.light .topbar-theme-btn { min-width:38px; min-height:38px; color:#fff; bord
 .admin-tabs { display:flex; gap:6px; overflow-x:auto; padding:4px 2px 12px; margin-bottom:16px; scrollbar-width:thin; }
 .admin-tab { flex:0 0 auto; border-radius:7px!important; }
 .atlas-map-frame { border-color:var(--mta-line); border-radius:12px; }
-.submit-form .form-group textarea { min-height:76px!important; }
 .submit-form .grid-4 .form-group>label,.submit-form .grid-4 .form-group>.fg-label { width:78px!important; min-width:78px!important; max-width:78px!important; font-size:.75rem!important; }
 html.dark .atlas-detail { background:var(--surface); border-color:var(--border); }
 @media(max-width:920px) {
@@ -341,7 +340,6 @@ html.dark .hero-copy,html.dark .auth-helper-text { color:var(--text-muted)!impor
 html.dark .search-input,html.dark .field-select { background:var(--surface2)!important; border-color:var(--border)!important; color:var(--text)!important; }
 html.dark .result-tabs,html.dark .auth-tabs { background:var(--surface2)!important; border-color:var(--border)!important; }
 html.dark .result-tab.active { background:var(--surface3)!important; color:var(--text)!important; }
-}
 
 /* Final application-page refinement. Keep responsive rules here consolidated. */
 .atlas-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
