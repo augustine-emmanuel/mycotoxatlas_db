@@ -452,3 +452,16 @@ html.dark .review-bar { background:var(--surface)!important; border-color:var(--
 .atlas-legend-3 { background:#287f58!important; color:#fff!important; }
 .atlas-legend-4 { background:#14513a!important; color:#fff!important; }
 .atlas-legend-missing { background:#d9e2dc!important; }
+
+@media(max-width:760px) {
+  .topbar-nav {
+    display:flex; flex-wrap:wrap!important; align-content:flex-start;
+    width:100%; max-width:100%; min-width:0; margin:0!important;
+    box-sizing:border-box; justify-content:flex-start!important;
+    overflow:visible!important; white-space:normal!important;
+    row-gap:4px; column-gap:4px;
+  }
+  .topbar-nav>* { flex:0 0 auto; }
+  .topbar-nav-link { flex:0 0 auto; }
+  .topbar { overflow-x:clip; }
+}
