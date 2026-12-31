@@ -73,7 +73,7 @@ const assert = require("node:assert/strict");
       columns: getComputedStyle(document.querySelector(".profile-layout")).gridTemplateColumns
     }));
     assert.ok(profileLayout.documentWidth <= 390, "Mobile profile page overflows horizontally");
-    assert.equal(profileLayout.columns.trim().split(/\\s+/).length, 1, "Profile cards should stack on mobile");
+    assert.equal(profileLayout.columns.trim().split(/\s+/).length, 1, "Profile cards should stack on mobile");
 
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
     assert.equal(stylesheet.status(), 200);
