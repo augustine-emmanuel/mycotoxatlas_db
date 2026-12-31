@@ -199,7 +199,12 @@ label { color:#355b48; }
   .shell-footer-links { gap:10px 14px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+  html { scroll-behavior:auto!important; }
+  *,*::before,*::after { animation:none!important; }
+  a,button,input,select,textarea,[role="button"] {
+    transition-property:color,background-color,border-color,box-shadow,outline-color!important;
+    transition-duration:120ms!important;
+  }
 }
 
 
@@ -442,4 +447,74 @@ html.dark .review-bar { background:var(--surface)!important; border-color:var(--
   .topbar-nav>* { flex:0 0 auto; }
   .topbar-nav-link { flex:0 0 auto; }
   .topbar { overflow-x:clip; }
+}
+
+
+/* Explore: labelled filters and predictable result navigation */
+.explore-filter-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:16px;
+}
+.explore-filter-heading h2 {
+  margin:0;
+  color:var(--mta-ink);
+  font-size:1rem;
+  font-weight:700;
+}
+.explore-filter-heading p {
+  margin:5px 0 0;
+  color:var(--mta-muted);
+  font-size:.82rem;
+  line-height:1.5;
+}
+.explore-filter-control {
+  display:flex;
+  flex:1 1 150px;
+  min-width:145px;
+  max-width:240px;
+  flex-direction:column;
+  gap:6px;
+}
+.explore-filter-control label {
+  margin:0;
+  color:var(--mta-muted);
+  font-family:inherit;
+  font-size:.75rem;
+  font-weight:650;
+  letter-spacing:0;
+  text-transform:none;
+}
+.explore-filter-control select {
+  width:100%;
+  min-width:0;
+  max-width:none;
+  min-height:42px;
+}
+.explore-pagination {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 20px;
+  border-top:1px solid var(--mta-line);
+  color:var(--mta-muted);
+  font-size:.82rem;
+}
+.explore-pagination-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.explore-pagination .btn {
+  min-width:88px;
+  min-height:40px;
+}
+@media(max-width:600px) {
+  .explore-filter-heading { align-items:stretch; flex-direction:column; }
+  .explore-filter-heading .btn { align-self:flex-start; }
+  .explore-filter-control { max-width:none; flex-basis:100%; }
+  .explore-pagination { padding:12px 14px; }
 }
