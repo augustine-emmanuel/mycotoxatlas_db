@@ -347,10 +347,18 @@ function _sidebarHTML(user) {
     '</div>' +
     '<div class="sidebar-section">' +
       '<div class="sidebar-label">Data</div>' +
+      navItem('search.html',              _SVG.explore, 'Search Records') +
       navItem('explore.html',             _SVG.explore, 'Explore DB') +
-      navItem('submit.html',              _SVG.submit,  'Submit Data') +
+      navItem('submit.html',              _SVG.submit,  'Contribute Data') +
       navItem('submit.html#batch-upload', _SVG.upload,  'Bulk Import') +
       navItem('studies.html',             _SVG.studies, 'My Studies') +
+    '</div>' +
+    '<div class="sidebar-section">' +
+      '<div class="sidebar-label">Resources</div>' +
+      navItem('about.html', _SVG.info, 'About the Platform') +
+      navItem('updates.html', _SVG.info, 'Research Updates') +
+      navItem('api-docs.html', _SVG.developer, 'API Documentation') +
+      navItem('data-policy.html', _SVG.info, 'Data Policy') +
     '</div>' +
     '<div class="sidebar-section">' +
       '<div class="sidebar-label">Tools</div>' +
