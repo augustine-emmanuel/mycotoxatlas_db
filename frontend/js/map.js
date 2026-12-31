@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       if (toxins.length) loadMapData();
     } catch (error) {
+      console.error("[map] initialization failed", error);
       document.getElementById("atlas-map-caption").textContent = "Could not initialize the choropleth map.";
     }
   }
