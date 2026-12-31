@@ -103,7 +103,7 @@ const assert = require("node:assert/strict");
     await page.waitForFunction(() => document.querySelector("#atlas-national-rule-count")?.textContent === "3");
     assert.equal(await page.locator("#atlas-country-count").textContent(), "2");
     assert.equal(await page.locator("#atlas-codex-value").textContent(), "1");
-    assert.match(await page.locator("#atlas-detail").innerText(), /National rule records[\\s\\S]*2/);
+    assert.match(await page.locator("#atlas-detail").innerText(), /National rule records[\s\S]*2/);
     assert.match(await page.locator("#limits-table").innerText(), /Nigeria/);
 
     await page.goto("http://127.0.0.1:4173/profile.html", { waitUntil: "domcontentloaded" });
