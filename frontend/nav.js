@@ -72,7 +72,7 @@ function _applyTheme(theme) {
 window._applyTheme = _applyTheme;
 
 function _initTheme() {
-  _applyTheme(localStorage.getItem('mta_theme') || 'dark');
+  _applyTheme(localStorage.getItem('mta_theme') || 'light');
   document.querySelectorAll(
     '.topbar-theme-btn, .landing-theme-btn, #theme-toggle, [data-mta-theme-btn]'
   ).forEach(function (btn) {
