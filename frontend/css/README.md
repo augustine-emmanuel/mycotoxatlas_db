@@ -13,7 +13,7 @@ Do not remove `styles.css` while these pages depend on its selectors and variabl
 
 ## Modular/public pages
 
-Pages such as the homepage, search, about, API information, login and policy pages load:
+Pages such as the homepage, search, research updates, about, API information, login and policy pages load:
 
 1. `css/base.css` — compatibility entry point; imports `../styles.css` for the shared foundation.
 2. `css/layout.css` — public shell and layout patterns.
