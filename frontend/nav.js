@@ -5,7 +5,7 @@
  *   A) Public pages  (.shell-nav > .shell-nav-links) — index.html, about.html etc.
  *   B) Internal pages (.topbar  > .topbar-nav)       — dashboard.html, explore.html etc.
  *
- * Renders the same grouped nav (Home · Dashboard · Data ▾ · About ▾ · Tools ▾)
+ * Renders a shared institutional nav (Home · Explore · Contribute · Data ▾ · Resources ▾ · Tools ▾)
  * on every page. Guest users see Sign In instead of the user chip.
  * Admin / reviewer / moderator users see the Admin link in the chip dropdown
  * and in the Data dropdown.
@@ -95,12 +95,12 @@ function _buildNavHTML(user, opts) {
   var isReviewer = user && ['reviewer', 'moderator'].includes(user.role);
   var isPriv     = isAdmin || isReviewer;
 
-  var dataPages  = ['explore.html', 'submit.html', 'map.html', 'studies.html'];
-  var aboutPages = ['about.html', 'contact.html'];
+  var dataPages = ['search.html', 'explore.html', 'submit.html', 'map.html', 'studies.html'];
+  var resourcePages = ['about.html', 'updates.html', 'api-docs.html', 'api-access.html', 'data-policy.html', 'contact.html'];
   var toolsPages = ['risk_assessment_standalone.html'];
 
-  var dataActive  = dataPages.includes(cur)  ? ' active' : '';
-  var aboutActive = aboutPages.includes(cur) ? ' active' : '';
+  var dataActive = dataPages.includes(cur) ? ' active' : '';
+  var resourcesActive = resourcePages.includes(cur) ? ' active' : '';
   var toolsActive = toolsPages.includes(cur) ? ' active' : '';
 
   function link(href, label) {
@@ -135,29 +135,32 @@ function _buildNavHTML(user, opts) {
   }
 
 
-  var adminLink = isPriv ? link('admin.html', isAdmin ? 'Admin' : 'Moderation') : '';
+  var adminLink = isPriv ? link('admin.html', isAdmin ? 'Administration' : 'Moderation') : '';
 
   return (
     link('index.html', 'Home') +
-    link('dashboard.html', 'Dashboard') +
+    link('explore.html', 'Explore') +
+    link('submit.html', 'Contribute') +
+    (user ? link('dashboard.html', 'Dashboard') : '') +
 
     drop('nav-drop-data', 'Data', dataActive,
-      ddItem('explore.html', _SVG.explore, 'Explore DB') +
-      ddItem('submit.html',  _SVG.submit,  'Submit Data') +
-      ddItem('map.html',     _SVG.map,     'Regulatory Map') +
-      (user ? ddItem('studies.html', _SVG.studies, 'My Studies') : '')
+      ddItem('search.html', _SVG.explore, 'Search records') +
+      ddItem('explore.html', _SVG.explore, 'Browse the database') +
+      ddItem('map.html', _SVG.map, 'Regulatory map') +
+      (user ? ddItem('studies.html', _SVG.studies, 'My studies') : '')
+    ) +
+
+    drop('nav-drop-resources', 'Resources', resourcesActive,
+      ddItem('about.html', _SVG.info, 'About the platform') +
+      ddItem('updates.html', _SVG.info, 'Research updates') +
+      ddItem('api-docs.html', _SVG.developer, 'API documentation') +
+      ddItem('api-access.html', _SVG.developer, 'API access') +
+      ddItem('data-policy.html', _SVG.info, 'Data policy') +
+      ddItem('contact.html', _SVG.contact, 'Contact')
     ) +
 
     drop('nav-drop-tools', 'Tools', toolsActive,
-      ddItem('risk_assessment_standalone.html', _SVG.chart, 'Risk Assessment', '_blank') +
-      '<span class="' + opts.dropItemClass + ' ' + opts.soonClass + '" aria-disabled="true">' +
-        _SVG.explore + ' More coming soon' +
-      '</span>'
-    ) +
-
-    drop('nav-drop-about', 'About', aboutActive,
-      ddItem('about.html',   _SVG.info,    'About MTA') +
-      ddItem('contact.html', _SVG.contact, 'Contact')
+      ddItem('risk_assessment_standalone.html', _SVG.chart, 'Risk assessment', '_blank')
     ) +
     adminLink
   );
