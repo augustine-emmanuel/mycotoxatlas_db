@@ -416,7 +416,7 @@ html.dark .result-tab.active { background:var(--surface3)!important; color:var(-
 .doc-sidebar a { display:block; padding:9px 11px; border-radius:6px; color:var(--mta-muted); text-decoration:none; font-size:.84rem; }
 .doc-sidebar a:hover { background:#f0f6f2; color:var(--mta-green); }
 .code-block { overflow-x:auto; border-radius:8px; }
-.params-table { min-width:620px; }
+.params-table { display:block; width:100%; max-width:100%; min-width:0; overflow-x:auto; border-collapse:collapse; }
 .legal-card,.endpoint-card { min-width:0; }
 @media(max-width:1000px) {
   .detail-layout,.atlas-layout { grid-template-columns:1fr; }
