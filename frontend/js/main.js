@@ -63,7 +63,7 @@
       toggle.setAttribute("title", label);
     }
 
-    applyTheme(localStorage.getItem("mta_theme") || document.documentElement.className || "dark");
+    applyTheme(localStorage.getItem("mta_theme") || document.documentElement.className || "light");
     toggle.addEventListener("click", function () {
       applyTheme(document.documentElement.className === "dark" ? "light" : "dark");
     });
@@ -524,22 +524,26 @@
   async function init() {
     initThemeToggle();
     updateAuthEntry();
-    const isHomepage = !!byId("leaderboard-panel");
+    const isHomepage = !!byId("stat-samples");
     if (!isHomepage) return;
 
-    bindModalEvents();
-    initLandingCarousel();
-    loadWeeklyStats();
-    loadLeaderboard();
-    loadNewsletters();
+    // Keep the public homepage focused on discovery and platform purpose.
+    // Optional legacy widgets are initialised only on pages that still host them.
+    if (byId("newsletter-modal")) bindModalEvents();
+    if (byId("carousel-track")) initLandingCarousel();
+    if (byId("stat-samples")) loadWeeklyStats();
+    if (byId("leaderboard-panel")) loadLeaderboard();
+    if (byId("newsletters-grid")) loadNewsletters();
 
-    try {
-      await loadReferenceData();
-      initRegulatorySelector();
-    } catch (error) {
-      console.warn("Unable to load reference data", error);
-      const list = byId("reg-preview-list");
-      if (list) list.innerHTML = '<div class="empty-state">Reference data unavailable for regulatory preview.</div>';
+    if (byId("reg-toxin-select")) {
+      try {
+        await loadReferenceData();
+        initRegulatorySelector();
+      } catch (error) {
+        console.warn("Unable to load reference data", error);
+        const list = byId("reg-preview-list");
+        if (list) list.innerHTML = '<div class="empty-state">Reference data unavailable for regulatory preview.</div>';
+      }
     }
   }
 
