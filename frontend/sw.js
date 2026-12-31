@@ -1,6 +1,6 @@
 // MycoToxAtlas Service Worker
 // Increment version on every deployment
-const CACHE_VERSION = '1.7';
+const CACHE_VERSION = '1.8';
 const CACHE_SHELL = `mta-shell-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
 
@@ -8,6 +8,7 @@ const OFFLINE_PAGE = '/offline.html';
 const SHELL_FILES = [
   '/', '/index.html', '/login.html', '/verify.html', '/reset-password.html', '/home.html', '/dashboard.html', '/browse.html', '/explore.html', '/submit.html', '/studies.html', '/map.html', '/admin.html', '/profile.html', '/about.html', '/contact.html', '/terms.html', '/privacy.html', '/data-policy.html',
   OFFLINE_PAGE,
+  '/index.html', '/updates.html',
  '/styles.css', '/api.js', '/nav.js', '/manifest.json',
 
   '/css/base.css', '/css/layout.css', '/css/components.css', '/css/pages.css', '/css/institutional.css',
