@@ -80,3 +80,20 @@ label{color:#355b48}
 .collab-eyebrow{color:#176447!important}
 @media(max-width:900px){.two-pane-shell{grid-template-columns:1fr!important}.landing-carousel{min-height:440px!important}.carousel-track-wrap,.carousel-track{height:440px!important}.landing-carousel .hero-search{left:clamp(22px,5vw,70px);right:auto;bottom:20px;width:min(500px,calc(100% - 44px))}.landing-carousel .cta-row{bottom:82px}}
 @media(max-width:560px){.landing-page>.container{padding:0 14px!important}.landing-carousel{min-height:480px!important;margin-top:14px!important}.carousel-track-wrap,.carousel-track{height:480px!important}.landing-carousel:after{top:48px;font-size:2.25rem}.landing-carousel:before{top:180px;right:22px;font-size:.9rem}.landing-carousel .cta-row{left:20px;right:20px;bottom:84px;gap:8px}.landing-carousel .cta-row .btn{flex:1;min-width:0;padding:0 10px}.landing-carousel .hero-search{left:20px;bottom:20px;width:calc(100% - 40px)}}
+
+/* Submission workflow: retain its existing behaviour, improve legibility and touch layout. */
+.submit-form{max-width:1120px;margin-inline:auto}
+.submit-form .form-group{gap:10px;margin-bottom:12px}
+.submit-form .form-group>label,.submit-form .form-group>.fg-label{width:150px;min-width:150px;max-width:150px;font-size:.82rem;color:#355b48;padding-top:10px}
+.submit-form .form-group input,.submit-form .form-group select,.submit-form .form-group textarea{height:auto;min-height:42px;padding:9px 11px;font-size:.88rem;border-radius:7px}
+.submit-form .form-group textarea{min-height:76px}
+.block{border-radius:10px!important;margin-bottom:14px!important;background:#fff!important;border-color:#dce7e0!important}
+.block-header{padding:13px 16px!important;min-height:48px}
+.block-title{font-size:.9rem!important;color:#17352b!important}
+.block-body{padding:16px!important;border-color:#e5eee8!important}
+.wizard-progress-bar-wrap{height:6px!important;background:#e2ece5!important}
+.wizard-progress-bar-fill{background:#176447!important}
+.field-error-msg{color:#a93434!important}
+.submit-form .form-group input.field-error,.submit-form .form-group select.field-error,.submit-form .form-group textarea.field-error{border-color:#a93434!important;box-shadow:0 0 0 2px rgba(169,52,52,.10)!important}
+.btn-copy-block{background:#eaf2ed!important;color:#176447!important;border-color:#cbdacf!important}
+@media(max-width:700px){.submit-form .form-group{display:block!important}.submit-form .form-group>label,.submit-form .form-group>.fg-label{display:block;width:auto;min-width:0;max-width:none;padding:0 0 5px}.submit-form .form-group .field-wrap{width:100%}.block-body{padding:12px!important}.block-header{padding:11px 12px!important}.block-actions{gap:5px!important}}
