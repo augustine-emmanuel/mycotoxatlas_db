@@ -61,8 +61,19 @@ const assert = require("node:assert/strict");
       assert.equal(await page.locator(".topbar-nav a[href='submit.html']").count(), 1);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(100);
-      const width = await page.evaluate(() => document.documentElement.scrollWidth);
-      assert.ok(width <= 390, "Mobile " + route + " page overflows horizontally");
+      const diagnostics = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        offenders: [...document.querySelectorAll("body *")].filter(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && (rect.right > innerWidth + 1 || rect.left < -1);
+        }).slice(0, 20).map(el => ({
+          tag: el.tagName.toLowerCase(), id: el.id, className: String(el.className || "").slice(0, 100),
+          left: Math.round(el.getBoundingClientRect().left), right: Math.round(el.getBoundingClientRect().right),
+          width: Math.round(el.getBoundingClientRect().width)
+        }))
+      }));
+      console.log(route + " mobile layout", JSON.stringify(diagnostics));
+      assert.ok(diagnostics.width <= 390, "Mobile " + route + " page overflows horizontally");
     }
 
     await page.goto("http://127.0.0.1:4173/profile.html", { waitUntil: "domcontentloaded" });
