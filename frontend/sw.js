@@ -13,7 +13,7 @@ const SHELL_FILES = [
 
   '/css/base.css', '/css/layout.css', '/css/components.css', '/css/pages.css', '/css/institutional.css',
 
-  '/js/main.js', '/js/auth.js', '/js/auth-verify.js', '/js/auth-reset.js', '/js/dashboard.js', '/js/submission.js', '/js/explore.js', '/js/internal-app.js', '/js/pwa.js', '/js/profile.js', '/js/studies.js', '/js/map.js', '/js/admin.js', '/js/tools-dropdown.js',
+  '/js/theme-init.js', '/js/main.js', '/js/auth.js', '/js/auth-verify.js', '/js/auth-reset.js', '/js/dashboard.js', '/js/submission.js', '/js/explore.js', '/js/internal-app.js', '/js/pwa.js', '/js/profile.js', '/js/studies.js', '/js/map.js', '/js/admin.js', '/js/tools-dropdown.js',
 
   '/risk_assessment_standalone.html',
   '/public-nav.js', '/js/public-shell.js', '/js/shell.js', '/js/collaborators.js', '/js/announcement-banner.js', '/js/medium-widget.js', '/js/search.js',

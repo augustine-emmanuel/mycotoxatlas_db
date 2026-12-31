@@ -203,6 +203,9 @@ const assert = require("node:assert/strict");
       assert.equal(pageState.institutionalLayer, true, route + " should load the institutional design layer");
     }
 
+    const serviceWorker = await page.request.get("http://127.0.0.1:4173/sw.js");
+    assert.equal(serviceWorker.status(), 200);
+    assert.ok((await serviceWorker.text()).includes("'/js/theme-init.js'"), "PWA shell must cache the shared theme initialiser");
     const stylesheet = await page.request.get("http://127.0.0.1:4173/css/institutional.css");
     assert.equal(stylesheet.status(), 200);
     assert.deepEqual(errors, [], "Uncaught browser JavaScript errors detected");
