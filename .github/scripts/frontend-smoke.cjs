@@ -122,8 +122,10 @@ const assert = require("node:assert/strict");
     });
     assert.equal(await page.locator("#atlas-country-count").textContent(), "2");
     assert.equal(await page.locator("#atlas-codex-value").textContent(), "1");
-    assert.match(await page.locator("#atlas-detail").innerText(), /National rule records[\s\S]*2/);
+    assert.match(await page.locator("#atlas-detail").innerText(), /NATIONAL RULE RECORDS[\s\S]*2/);
     assert.match(await page.locator("#limits-table").innerText(), /Nigeria/);
+    assert.equal(await page.locator("#limits-table tbody tr").count(), 4, "Map table should show national records and the Codex reference");
+    assert.doesNotMatch(await page.locator("#atlas-detail").innerText(), /stricter than|Codex benchmark|strictest/i);
 
     await page.goto("http://127.0.0.1:4173/profile.html", { waitUntil: "domcontentloaded" });
     await page.locator(".profile-layout").waitFor();
