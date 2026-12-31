@@ -445,3 +445,10 @@ html.dark .atlas-detail,html.dark .table-wrap,html.dark .admin-tab.active { back
 html.dark .atlas-detail-metric,html.dark .atlas-detail-row,html.dark .samples-table td,html.dark .results-table td { border-color:var(--border)!important; }
 html.dark .admin-tab.active { border-bottom-color:var(--surface)!important; }
 html.dark .review-bar { background:var(--surface)!important; border-color:var(--border)!important; }
+
+/* Coverage map uses a single green intensity scale; it does not encode stringency. */
+.atlas-legend-1 { background:#dceee4!important; }
+.atlas-legend-2 { background:#8bc8a1!important; }
+.atlas-legend-3 { background:#287f58!important; color:#fff!important; }
+.atlas-legend-4 { background:#14513a!important; color:#fff!important; }
+.atlas-legend-missing { background:#d9e2dc!important; }
