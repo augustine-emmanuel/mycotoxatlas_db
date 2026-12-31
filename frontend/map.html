@@ -37,7 +37,7 @@
       <div class="form-row cols-3" style="margin:0">
         <div class="form-group"><label for="map-toxin">Mycotoxin</label><select id="map-toxin"></select></div>
         <div class="form-group"><label for="map-commodity">Commodity</label><select id="map-commodity"></select></div>
-        <div style="align-self:flex-end;padding-bottom:14px"><button class="btn btn-primary" onclick="loadMapData()">Update Map</button></div>
+        <div style="align-self:flex-end;padding-bottom:14px"><button class="btn btn-primary" type="button" aria-controls="atlas-map limits-table" onclick="loadMapData()">Update map</button></div>
       </div>
     </div>
 
@@ -64,10 +64,10 @@
           <div class="atlas-map-frame">
             <div id="atlas-map"></div>
           </div>
-          <div class="atlas-map-caption" id="atlas-map-caption">Loading hosted geometry and regulatory overlays...</div>
+          <div class="atlas-map-caption" id="atlas-map-caption" aria-live="polite">Loading hosted geometry and regulatory overlays...</div>
         </div>
         <p class="atlas-detail-anchor" aria-hidden="true">Selected region details &darr;</p>
-        <aside class="atlas-detail" id="atlas-detail">
+        <aside class="atlas-detail" id="atlas-detail" aria-live="polite" aria-label="Selected country regulatory records">
           <div class="atlas-detail-empty">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <h3>Select a country</h3>
@@ -79,7 +79,7 @@
 
     <div class="card" style="margin-top:16px">
       <div class="card-title">National and Codex Regulatory Records</div>
-      <div id="limits-table"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      <div id="limits-table" aria-live="polite"><div class="loading"><div class="spinner"></div>Loading...</div></div>
     </div>
   </main>
 </div>
