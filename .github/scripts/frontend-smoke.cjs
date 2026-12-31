@@ -76,8 +76,9 @@ const assert = require("node:assert/strict");
       assert.ok(diagnostics.width <= 390, "Mobile " + route + " page overflows horizontally");
     }
 
-    await page.route("http://localhost:8000/api/v1/**", async route => {
+    await page.route("**/api/v1/**", async route => {
       const path = new URL(route.request().url()).pathname;
+      console.log("Mock API:", path);
       const fixtures = {
         "/api/v1/ref/countries": [
           { id: 1, name: "Nigeria", iso2: "NG", iso3: "NGA", is_african: true, au_region: "West" },
@@ -100,7 +101,10 @@ const assert = require("node:assert/strict");
     }));
     await page.goto("http://127.0.0.1:4173/map.html", { waitUntil: "domcontentloaded" });
     await page.locator("#atlas-national-rule-count").waitFor();
-    await page.waitForFunction(() => document.querySelector("#atlas-national-rule-count")?.textContent === "3");
+    await page.waitForFunction(() => document.querySelector("#atlas-national-rule-count")?.textContent === "3", { timeout: 10000 }).catch(async error => {
+      console.log("Map integration state:", await page.locator("main").innerText());
+      throw error;
+    });
     assert.equal(await page.locator("#atlas-country-count").textContent(), "2");
     assert.equal(await page.locator("#atlas-codex-value").textContent(), "1");
     assert.match(await page.locator("#atlas-detail").innerText(), /National rule records[\s\S]*2/);
