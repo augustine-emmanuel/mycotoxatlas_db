@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <meta name="theme-color" content="#0c1d10">
-  <script>document.documentElement.className='light';</script>
+  <script>document.documentElement.className=localStorage.getItem('mta_theme')||'light';</script>
   <style>
     /* ── Dashboard-specific layout ───────────────────────────── */
     .dash-section-title {
