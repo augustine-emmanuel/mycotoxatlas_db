@@ -613,3 +613,19 @@ html.dark .review-bar { background:var(--surface)!important; border-color:var(--
     transition: none !important;
   }
 }
+
+
+/* Dropdowns must escape the horizontally scrolling mobile nav row. */
+@media (max-width: 760px) {
+  html.light .topbar-nav {
+    overflow: visible !important;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 4px;
+    max-width: 100%;
+  }
+  .topbar-drop-wrap, .shell-drop-wrap { position: relative; }
+  .topbar-dropdown, .shell-dropdown {
+    min-width: min(220px, calc(100vw - 24px));
+  }
+}
