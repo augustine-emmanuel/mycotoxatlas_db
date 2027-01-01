@@ -153,30 +153,84 @@
       ]) +
       adminLink;
 
-    // Wire dropdowns
-    nav.querySelectorAll('.shell-drop-wrap').forEach(function(wrap) {
+    // Use the same predictable interaction model as the internal navigation.
+    nav.querySelectorAll('.shell-drop-wrap').forEach(function (wrap) {
       var btn = wrap.querySelector('.shell-drop-btn');
       if (!btn) return;
       var timer;
-      wrap.addEventListener('mouseenter', function() {
-        clearTimeout(timer);
-        nav.querySelectorAll('.shell-drop-wrap').forEach(function(w){ w.classList.remove('open'); });
+      function closeAll() {
+        nav.querySelectorAll('.shell-drop-wrap').forEach(function (item) {
+          item.classList.remove('open', 'opens-left');
+          var trigger = item.querySelector('.shell-drop-btn');
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        });
+      }
+      function open() {
+        closeAll();
         wrap.classList.add('open');
         btn.setAttribute('aria-expanded', 'true');
+        var menu = wrap.querySelector('.shell-dropdown');
+        if (menu && wrap.getBoundingClientRect().left + Math.max(menu.scrollWidth, 200) > window.innerWidth - 12) {
+          wrap.classList.add('opens-left');
+        }
+      }
+      wrap.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'touch' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        clearTimeout(timer);
+        open();
       });
-      wrap.addEventListener('mouseleave', function() {
-        timer = setTimeout(function(){ wrap.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }, 120);
+      wrap.addEventListener('pointerleave', function (event) {
+        if (event.pointerType === 'touch') return;
+        timer = setTimeout(function () {
+          if (!wrap.contains(document.activeElement)) {
+            wrap.classList.remove('open', 'opens-left');
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        }, 180);
       });
-      btn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        var isOpen = wrap.classList.contains('open');
-        nav.querySelectorAll('.shell-drop-wrap').forEach(function(w){ w.classList.remove('open'); });
-        if (!isOpen) { wrap.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+      wrap.addEventListener('focusin', function () { clearTimeout(timer); });
+      wrap.addEventListener('focusout', function () {
+        window.setTimeout(function () {
+          if (!wrap.contains(document.activeElement) && !wrap.matches(':hover')) {
+            wrap.classList.remove('open', 'opens-left');
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        }, 0);
+      });
+      btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        if (wrap.classList.contains('open')) closeAll();
+        else open();
+      });
+      btn.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { event.preventDefault(); closeAll(); btn.focus(); }
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          open();
+          var first = wrap.querySelector('[role="menuitem"]');
+          if (first) first.focus();
+        }
+      });
+      wrap.addEventListener('keydown', function (event) {
+        var items = Array.prototype.slice.call(wrap.querySelectorAll('[role="menuitem"]'));
+        var index = items.indexOf(document.activeElement);
+        if (event.key === 'Escape') { event.preventDefault(); closeAll(); btn.focus(); }
+        if (event.key === 'ArrowDown' && items.length) { event.preventDefault(); items[(index + 1) % items.length].focus(); }
+        if (event.key === 'ArrowUp' && items.length) { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
+        if (event.key === 'Home' && items.length) { event.preventDefault(); items[0].focus(); }
+        if (event.key === 'End' && items.length) { event.preventDefault(); items[items.length - 1].focus(); }
       });
     });
-    document.addEventListener('click', function() {
-      nav.querySelectorAll('.shell-drop-wrap').forEach(function(w){ w.classList.remove('open'); });
-    }, { once: false });
+    document.addEventListener('click', function (event) {
+      if (!nav.contains(event.target)) {
+        nav.querySelectorAll('.shell-drop-wrap').forEach(function (wrap) {
+          wrap.classList.remove('open', 'opens-left');
+          var btn = wrap.querySelector('.shell-drop-btn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+
   }
 
   /* ── Guest nav (consistent across all public pages) ────────────── */
