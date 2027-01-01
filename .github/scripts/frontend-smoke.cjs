@@ -58,6 +58,7 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator(".home-hero-visual").getAttribute("role"), "img");
 
     // Keyboard users should reach the skip link first and see a clear focus indicator.
+    await page.locator("body").click({ position: { x: 8, y: 8 } });
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("skip-link")), true,
       "The first keyboard stop should be the skip-to-content link");
