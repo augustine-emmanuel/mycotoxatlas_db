@@ -172,65 +172,99 @@ function _buildNavHTML(user, opts) {
 function _wireDropdowns(container) {
   var dropSel = '.shell-drop-wrap, .topbar-drop-wrap';
 
-  function closeAll() {
-    container.querySelectorAll(dropSel).forEach(function (w) {
-      w.classList.remove('open');
-      var b = w.querySelector('[aria-expanded]');
-      if (b) b.setAttribute('aria-expanded', 'false');
+  function closeAll(returnFocus) {
+    container.querySelectorAll(dropSel).forEach(function (wrap) {
+      var btn = wrap.querySelector('[aria-expanded]');
+      var wasOpen = wrap.classList.contains('open');
+      wrap.classList.remove('open', 'opens-left');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (returnFocus && wasOpen && btn) btn.focus();
     });
+  }
+
+  function open(wrap, btn) {
+    closeAll(false);
+    wrap.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    // Keep the complete menu inside the viewport rather than centring it
+    // beyond either edge of the navigation bar.
+    wrap.classList.remove('opens-left');
+    var menu = wrap.querySelector('.topbar-dropdown, .shell-dropdown');
+    if (menu) {
+      var rect = wrap.getBoundingClientRect();
+      var width = Math.min(Math.max(menu.scrollWidth, 200), window.innerWidth - 24);
+      if (rect.left + width > window.innerWidth - 12) wrap.classList.add('opens-left');
+    }
   }
 
   container.querySelectorAll(dropSel).forEach(function (wrap) {
     var btn = wrap.querySelector('[aria-haspopup]');
     if (!btn) return;
-    var t;
+    var timer;
 
-    wrap.addEventListener('mouseenter', function () {
-      clearTimeout(t);
-      closeAll();
-      wrap.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
+    wrap.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'touch' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      clearTimeout(timer);
+      open(wrap, btn);
     });
 
-    wrap.addEventListener('mouseleave', function () {
-      t = setTimeout(function () {
-        wrap.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-      }, 120);
+    wrap.addEventListener('pointerleave', function (event) {
+      if (event.pointerType === 'touch') return;
+      timer = setTimeout(function () {
+        if (!wrap.contains(document.activeElement)) {
+          wrap.classList.remove('open', 'opens-left');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      }, 180);
     });
 
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
+    wrap.addEventListener('focusin', function () { clearTimeout(timer); });
+    wrap.addEventListener('focusout', function () {
+      window.setTimeout(function () {
+        if (!wrap.contains(document.activeElement) && !wrap.matches(':hover')) {
+          wrap.classList.remove('open', 'opens-left');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      }, 0);
+    });
+
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
       var isOpen = wrap.classList.contains('open');
-      closeAll();
-      if (!isOpen) {
-        wrap.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
+      if (isOpen) closeAll(false);
+      else open(wrap, btn);
+    });
+
+    btn.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { event.preventDefault(); closeAll(true); }
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        if (event.key === 'ArrowDown') event.preventDefault();
+        open(wrap, btn);
+        if (event.key === 'ArrowDown') {
+          var first = wrap.querySelector('[role="menuitem"]');
+          if (first) first.focus();
+        }
       }
     });
 
-    btn.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        closeAll();
-        btn.focus();
-      }
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        wrap.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-        var first = wrap.querySelector('a[role="menuitem"]');
-        if (first) first.focus();
-      }
-    });
-
-    wrap.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeAll(); btn.focus(); }
+    wrap.addEventListener('keydown', function (event) {
+      var items = Array.prototype.slice.call(wrap.querySelectorAll('[role="menuitem"]:not([aria-disabled="true"])'));
+      var index = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') { event.preventDefault(); closeAll(true); }
+      if (event.key === 'ArrowDown' && items.length) { event.preventDefault(); items[(index + 1) % items.length].focus(); }
+      if (event.key === 'ArrowUp' && items.length) { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
+      if (event.key === 'Home' && items.length) { event.preventDefault(); items[0].focus(); }
+      if (event.key === 'End' && items.length) { event.preventDefault(); items[items.length - 1].focus(); }
     });
   });
 
-  document.addEventListener('click', closeAll);
+  document.addEventListener('click', function (event) {
+    if (!container.contains(event.target)) closeAll(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeAll(true);
+  });
 }
-
 
 /* ─── User chip ──────────────────────────────────────────────────── */
 function _buildChipDropdownHTML(user) {
@@ -311,14 +345,47 @@ function _renderUserChip(user) {
     }
   });
 
-  // Close chip on outside click — bind once
+  var chipBtn = document.getElementById('user-chip-btn');
+  var chipMenu = document.getElementById('user-chip-dropdown');
+  if (chipBtn && chipMenu) {
+    chipBtn.setAttribute('aria-controls', 'user-chip-dropdown');
+    chipBtn.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        chipMenu.classList.add('open');
+        chipBtn.setAttribute('aria-expanded', 'true');
+        var first = chipMenu.querySelector('.udd-item');
+        if (first) first.focus();
+      }
+      if (event.key === 'Escape') {
+        chipMenu.classList.remove('open');
+        chipBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    chipMenu.addEventListener('keydown', function (event) {
+      var items = Array.prototype.slice.call(chipMenu.querySelectorAll('.udd-item'));
+      var index = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        chipMenu.classList.remove('open');
+        chipBtn.setAttribute('aria-expanded', 'false');
+        chipBtn.focus();
+      }
+      if (event.key === 'ArrowDown' && items.length) { event.preventDefault(); items[(index + 1) % items.length].focus(); }
+      if (event.key === 'ArrowUp' && items.length) { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
+      if (event.key === 'Home' && items.length) { event.preventDefault(); items[0].focus(); }
+      if (event.key === 'End' && items.length) { event.preventDefault(); items[items.length - 1].focus(); }
+    });
+  }
+
+  // Close the account menu only when the interaction is genuinely outside it.
   if (!document.body.dataset.chipOutside) {
     document.body.dataset.chipOutside = '1';
-    document.addEventListener('click', function () {
+    document.addEventListener('click', function (event) {
       var d = document.getElementById('user-chip-dropdown');
       var b = document.getElementById('user-chip-btn');
-      if (d) d.classList.remove('open');
-      if (b) b.setAttribute('aria-expanded', 'false');
+      if (d && !wrap.contains(event.target)) d.classList.remove('open');
+      if (b && d && !wrap.contains(event.target)) b.setAttribute('aria-expanded', 'false');
     });
   }
 }
@@ -494,7 +561,10 @@ function _initHideOnScroll() {
     requestAnimationFrame(function () {
       var currentY = scroller === window ? window.scrollY : scroller.scrollTop;
       var diff     = currentY - lastY;
-      if (diff > 6 && currentY > threshold) {
+      var menuOpen = !!bar.querySelector('.topbar-drop-wrap.open, .user-chip-dropdown.open');
+      if (menuOpen || bar.matches(':hover') || bar.contains(document.activeElement)) {
+        bar.classList.remove('hidden');
+      } else if (diff > 6 && currentY > threshold) {
         bar.classList.add('hidden');
       } else if (diff < -4) {
         bar.classList.remove('hidden');
