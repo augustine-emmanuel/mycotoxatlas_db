@@ -138,6 +138,40 @@ const assert = require("node:assert/strict");
       }
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(100);
+
+      // Dropdowns must remain fully visible and keyboard-operable on desktop and mobile.
+      const dataMenu = page.locator(".topbar-drop-wrap").filter({ has: page.locator(".topbar-drop-btn", { hasText: "Data" }) });
+      if (await dataMenu.count()) {
+        const trigger = dataMenu.locator(".topbar-drop-btn");
+        await trigger.click();
+        assert.equal(await trigger.getAttribute("aria-expanded"), "true", "Data dropdown should expose its expanded state");
+        const menuBounds = await dataMenu.locator(".topbar-dropdown").evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width };
+        });
+        assert.ok(menuBounds.left >= -1 && menuBounds.right <= 391,
+          "Data dropdown must not be clipped beyond the mobile viewport: " + JSON.stringify(menuBounds));
+        await page.keyboard.press("Escape");
+        assert.equal(await trigger.getAttribute("aria-expanded"), "false", "Escape should close the dropdown");
+        await trigger.focus();
+        await page.keyboard.press("ArrowDown");
+        assert.equal(await dataMenu.locator("[role='menuitem']").first().evaluate(el => document.activeElement === el), true,
+          "ArrowDown should move focus into the dropdown");
+        await page.keyboard.press("Escape");
+        assert.equal(await trigger.evaluate(el => document.activeElement === el), true,
+          "Escape from a dropdown item should restore focus to its trigger");
+      }
+
+      const mobileNavButton = page.locator("#mobile-nav-btn");
+      if (await mobileNavButton.count()) {
+        await mobileNavButton.click();
+        assert.equal(await mobileNavButton.getAttribute("aria-expanded"), "true", "Mobile drawer should report its open state");
+        assert.equal(await page.locator(".sidebar-drawer.open").count(), 1, "Mobile drawer should open");
+        await page.keyboard.press("Escape");
+        assert.equal(await mobileNavButton.getAttribute("aria-expanded"), "false", "Escape should close the mobile drawer");
+        assert.equal(await page.locator(".sidebar-drawer.open").count(), 0, "Mobile drawer should close on Escape");
+      }
+
       const diagnostics = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
         offenders: [...document.querySelectorAll("body *")].filter(el => {
