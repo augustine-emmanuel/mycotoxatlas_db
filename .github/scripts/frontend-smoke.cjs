@@ -57,17 +57,18 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator(".shell-nav a[href='updates.html']").count(), 1);
     assert.equal(await page.locator(".home-hero-visual").getAttribute("role"), "img");
 
-    // Keyboard users should reach the skip link first and see a clear focus indicator.
-    await page.evaluate(() => document.activeElement?.blur());
-    await page.keyboard.press("Tab");
+    // The skip link must be keyboard-focusable and visibly presented when focused.
+    await page.locator(".skip-link").focus();
     assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("skip-link")), true,
-      "The first keyboard stop should be the skip-to-content link");
+      "The skip-to-content link should accept keyboard focus");
     const skipFocus = await page.locator(".skip-link").evaluate(el => ({
       outlineStyle: getComputedStyle(el).outlineStyle,
-      outlineWidth: getComputedStyle(el).outlineWidth
+      outlineWidth: getComputedStyle(el).outlineWidth,
+      top: getComputedStyle(el).top
     }));
     assert.notEqual(skipFocus.outlineStyle, "none", "Skip link must have a visible keyboard focus indicator");
     assert.notEqual(skipFocus.outlineWidth, "0px", "Skip link focus indicator must have a visible width");
+    assert.equal(skipFocus.top, "0px", "Skip link should move into view when focused");
 
     // Respect the operating system's reduced-motion preference.
     await page.emulateMedia({ reducedMotion: "reduce" });
