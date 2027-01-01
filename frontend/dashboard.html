@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>MycoToxAtlas &mdash; Dashboard</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/institutional.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
-  <meta name="theme-color" content="#0c1d10">
-  <script>document.documentElement.className=localStorage.getItem('mta_theme')||'dark';</script>
+  <meta name="theme-color" content="#174b38">
+  <script src="js/theme-init.js"></script>
   <style>
     /* ── Dashboard-specific layout ───────────────────────────── */
     .dash-section-title {
@@ -237,11 +238,11 @@
     <div class="dash-section-title">Surveillance overview</div>
     <div class="dash-grid-2">
       <div class="card">
-        <div class="card-title">Exceedance by toxin
-          <span id="exceed-scope" style="font-size:.7rem;font-weight:400;color:var(--text-muted);margin-left:6px;">— loading</span>
+        <div class="card-title">Regulatory comparison
+          <span id="exceed-scope" style="font-size:.7rem;font-weight:400;color:var(--text-muted);margin-left:6px;">contextual validation pending</span>
         </div>
-        <div id="exceed-chart">
-          <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
+        <div id="exceed-chart" aria-live="polite">
+          <div class="dash-empty">Contextual validation is required before exceedance estimates can be reported.</div>
         </div>
       </div>
       <div class="card">
@@ -256,7 +257,7 @@
     <div class="dash-grid-2">
       <div class="card">
         <div class="card-title">Recent studies</div>
-        <div id="recent-activity">
+        <div id="recent-activity" aria-live="polite">
           <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
         </div>
       </div>
@@ -264,7 +265,7 @@
         <div class="card-title">Regulatory limits (sample)
           <a href="map.html" style="font-size:.7rem;font-weight:400;color:var(--lime,#a3e635);margin-left:6px;text-decoration:none;">View all &rarr;</a>
         </div>
-        <div id="reg-limits-panel">
+        <div id="reg-limits-panel" aria-live="polite">
           <div class="loading"><div class="spinner"></div>Loading&hellip;</div>
         </div>
       </div>

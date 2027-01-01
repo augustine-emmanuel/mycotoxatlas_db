@@ -6,6 +6,7 @@
   let commoditiesById = {};
   let toxins = [];
   let regulatoryLimits = [];
+  let activeNewsletterTrigger = null;
 
   function byId(id) {
     return document.getElementById(id);
@@ -63,7 +64,7 @@
       toggle.setAttribute("title", label);
     }
 
-    applyTheme(localStorage.getItem("mta_theme") || document.documentElement.className || "dark");
+    applyTheme(localStorage.getItem("mta_theme") || document.documentElement.className || "light");
     toggle.addEventListener("click", function () {
       applyTheme(document.documentElement.className === "dark" ? "light" : "dark");
     });
@@ -306,7 +307,7 @@
       return `
         <div class="brief-row">
           <div>
-            <p class="brief-title" data-newsletter-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</p>
+            <button type="button" class="brief-title" data-newsletter-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>
             <p class="brief-meta">${escapeHtml(item.summary || "No summary available yet.")} - ${published}</p>
           </div>
           <span class="brief-tag">Brief</span>
@@ -315,6 +316,7 @@
 
     grid.querySelectorAll("[data-newsletter-id]").forEach((button) => {
       button.addEventListener("click", function () {
+        activeNewsletterTrigger = button;
         openNewsletter(button.getAttribute("data-newsletter-id"));
       });
     });
@@ -337,6 +339,7 @@
     if (!modal || !content) return;
     modal.hidden = false;
     content.innerHTML = '<div class="empty-state">Loading newsletter...</div>';
+    byId("newsletter-close")?.focus();
     try {
       const newsletter = await API.getPublicNewsletter(id);
       const published = newsletter.published_at
@@ -344,7 +347,7 @@
         : "";
       content.innerHTML = `
         <span class="news-date">${published}</span>
-        <h2 class="modal-title">${escapeHtml(newsletter.title)}</h2>
+        <h2 class="modal-title" id="newsletter-modal-title">${escapeHtml(newsletter.title)}</h2>
         <div class="modal-body">${newsletter.body_html || "<p>No content supplied.</p>"}</div>`;
     } catch (error) {
       console.warn("Unable to open newsletter", error);
@@ -355,6 +358,7 @@
   function closeNewsletter() {
     const modal = byId("newsletter-modal");
     if (modal) modal.hidden = true;
+    if (activeNewsletterTrigger) activeNewsletterTrigger.focus();
   }
 
   async function loadReferenceData() {
@@ -441,6 +445,9 @@
 
   function bindModalEvents() {
     byId("newsletter-close")?.addEventListener("click", closeNewsletter);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && byId("newsletter-modal") && !byId("newsletter-modal").hidden) closeNewsletter();
+    });
     document.querySelectorAll("[data-close-newsletter='true']").forEach((element) => {
       element.addEventListener("click", closeNewsletter);
     });
@@ -524,22 +531,22 @@
   async function init() {
     initThemeToggle();
     updateAuthEntry();
-    const isHomepage = !!byId("leaderboard-panel");
-    if (!isHomepage) return;
+    // Initialise only the widgets present on the current page.
+    if (byId("newsletter-modal")) bindModalEvents();
+    if (byId("stat-samples")) loadWeeklyStats();
+    if (byId("leaderboard-panel")) loadLeaderboard();
+    if (byId("newsletters-grid")) loadNewsletters();
+    if (byId("carousel-track")) initLandingCarousel();
 
-    bindModalEvents();
-    initLandingCarousel();
-    loadWeeklyStats();
-    loadLeaderboard();
-    loadNewsletters();
-
-    try {
-      await loadReferenceData();
-      initRegulatorySelector();
-    } catch (error) {
-      console.warn("Unable to load reference data", error);
-      const list = byId("reg-preview-list");
-      if (list) list.innerHTML = '<div class="empty-state">Reference data unavailable for regulatory preview.</div>';
+    if (byId("reg-toxin-select")) {
+      try {
+        await loadReferenceData();
+        initRegulatorySelector();
+      } catch (error) {
+        console.warn("[homepage] regulatory preview unavailable", error);
+        const list = byId("reg-preview-list");
+        if (list) list.innerHTML = '<div class="empty-state">Reference data unavailable for regulatory preview.</div>';
+      }
     }
   }
 

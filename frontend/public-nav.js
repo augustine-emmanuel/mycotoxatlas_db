@@ -28,7 +28,7 @@ if (themeBtn) {
     setTheme(document.documentElement.className === "dark" ? "light" : "dark");
   };
 }
-setTheme(localStorage.getItem("mta_theme") || "dark");
+setTheme(localStorage.getItem("mta_theme") || "light");
 
 /* ─── Auth helpers ───────────────────────────────────────────── */
 function getUser() {
@@ -61,61 +61,49 @@ function _buildPublicNav() {
 
   const cur  = location.pathname.split("/").pop() || "index.html";
   const user = getUser();
-
-  const dataPages  = ["explore.html", "submit.html", "map.html", "studies.html"];
-  const aboutPages = ["about.html", "contact.html"];
-  const toolsPages = ["risk_assessment_standalone.html"];
-  const dataActive  = dataPages.includes(cur)  ? " active" : "";
-  const aboutActive = aboutPages.includes(cur) ? " active" : "";
-  const toolsActive = toolsPages.includes(cur) ? " active" : "";
+  const dataPages = ["explore.html", "submit.html", "map.html", "studies.html", "search.html"];
+  const resourcePages = ["updates.html", "api-docs.html", "api-access.html", "data-policy.html", "contact.html"];
+  const dataActive = dataPages.includes(cur) ? " active" : "";
+  const resourceActive = resourcePages.includes(cur) ? " active" : "";
 
   function link(href, label) {
     const active = cur === href ? ' aria-current="page"' : "";
     return `<a class="shell-nav-link" href="${href}"${active}>${label}</a>`;
   }
-
   function dropWrap(id, label, activeClass, items) {
     return `
       <div class="shell-drop-wrap" id="${id}">
-        <button class="shell-nav-link shell-drop-btn${activeClass}" type="button" aria-haspopup="true" aria-expanded="false">
-          ${label} ${_PSVG.chevron}
-        </button>
-        <div class="shell-dropdown" role="menu">
-          ${items}
-        </div>
+        <button class="shell-nav-link shell-drop-btn${activeClass}" type="button" aria-haspopup="true" aria-expanded="false">${label} ${_PSVG.chevron}</button>
+        <div class="shell-dropdown" role="menu">${items}</div>
       </div>`;
   }
-
   function ddItem(href, icon, label) {
     return `<a class="shell-dd-item" href="${href}" role="menuitem">${icon} ${label}</a>`;
   }
-
-  const dashLink = link("dashboard.html", "Dashboard");
   const canModerate = user && ["admin", "superadmin", "reviewer", "moderator"].includes(user.role);
-  const adminLink = canModerate
-    ? link("admin.html", ["admin", "superadmin"].includes(user.role) ? "Admin" : "Moderation")
-    : "";
+  const adminLink = canModerate ? link("admin.html", ["admin", "superadmin"].includes(user.role) ? "Administration" : "Moderation") : "";
 
   nav.innerHTML = `
     ${link("index.html", "Home")}
-    ${dashLink}
+    ${link("explore.html", "Explore")}
+    ${link("submit.html", "Contribute")}
     ${dropWrap("sdrop-data", "Data", dataActive, `
-      ${ddItem("explore.html", _PSVG.explore, "Explore DB")}
-      ${ddItem("submit.html",  _PSVG.submit,  "Submit Data")}
-      ${ddItem("map.html",     _PSVG.map,     "Regulatory Map")}
-      ${user ? ddItem("studies.html", _PSVG.studies, "My Studies") : ""}
+      ${ddItem("search.html", _PSVG.explore, "Search records")}
+      ${ddItem("studies.html", _PSVG.studies, "Studies")}
+      ${ddItem("map.html", _PSVG.map, "Regulatory map")}
+      ${user ? ddItem("dashboard.html", _PSVG.dash, "Dashboard") : ""}
+      ${user ? ddItem("profile.html", _PSVG.info, "My profile") : ""}
     `)}
-    ${dropWrap("sdrop-tools", "Tools", toolsActive, `
-      ${ddItem("risk_assessment_standalone.html", _PSVG.chart, "Risk Assessment")}
-      <span class="shell-dd-item shell-dd-soon" aria-disabled="true">${_PSVG.explore} More coming soon</span>
-    `)}
-    ${dropWrap("sdrop-about", "About", aboutActive, `
-      ${ddItem("about.html",   _PSVG.info,    "About MTA")}
+    ${dropWrap("sdrop-resources", "Resources", resourceActive, `
+      ${ddItem("about.html", _PSVG.info, "About the platform")}
+      ${ddItem("updates.html", _PSVG.info, "Research updates")}
+      ${ddItem("api-docs.html", _PSVG.chart, "API documentation")}
+      ${ddItem("api-access.html", _PSVG.chart, "API access")}
+      ${ddItem("data-policy.html", _PSVG.info, "Data policy")}
       ${ddItem("contact.html", _PSVG.contact, "Contact")}
     `)}
     ${adminLink}
   `;
-
   // Wire dropdowns — same pattern as nav.js topbar dropdowns
   nav.querySelectorAll(".shell-drop-wrap").forEach(function(wrap) {
     const btn = wrap.querySelector(".shell-drop-btn");

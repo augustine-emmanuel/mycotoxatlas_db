@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MycoToxAtlas — Submit Data</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/institutional.css">
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +13,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
-  <meta name="theme-color" content="#0c1d10">
+  <meta name="theme-color" content="#174b38">
   <script src="js/theme-init.js"></script>
   <style>
 
@@ -207,7 +208,27 @@
       cursor: pointer; user-select: none;
     }
     /* Hide native radio, draw custom small circle */
-    .rt-radio input[type="radio"] { display: none; }
+    .rt-radio input[type="radio"] {
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+    .rt-radio {
+      position:relative;
+      min-height:44px;
+      padding:6px 8px;
+      border-radius:6px;
+    }
+    .rt-radio:focus-within .rt-circle {
+      outline:3px solid var(--lime);
+      outline-offset:4px;
+    }
     .rt-circle {
       width: 14px; height: 14px;
       border-radius: 50%;

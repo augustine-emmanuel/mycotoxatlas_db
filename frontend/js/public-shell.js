@@ -55,6 +55,7 @@
           <span>MycoToxAtlas supports open surveillance, regulatory context, and evidence-driven food safety across Africa.</span>
           <div class="shell-footer-links">
             <a href="about.html">About</a>
+            <a href="updates.html">Research updates</a>
             <a href="contact.html">Contact</a>
             <a href="explore.html">Explore Data</a>
             <a href="map.html">Regulatory Map</a>

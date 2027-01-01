@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research updates | MycoToxAtlas</title>
+  <meta name="description" content="Research updates, published briefs and articles from MycoToxAtlas.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/institutional.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="rebased-shell shell-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="public-header"></div>
+  <main id="main" class="updates-main">
+    <header class="updates-heading">
+      <p class="home-kicker">Knowledge and communication</p>
+      <h1>Research updates</h1>
+      <p>Published briefs and articles on mycotoxin surveillance, food safety and the evidence emerging across Africa.</p>
+    </header>
+    <section class="updates-section" aria-labelledby="briefs-heading">
+      <div class="updates-section-heading"><div><p class="home-kicker">Platform publications</p><h2 id="briefs-heading">Published briefs</h2></div></div>
+      <div class="updates-brief-list" id="newsletters-grid" aria-live="polite">
+        <p class="updates-loading">Loading published briefs…</p>
+      </div>
+    </section>
+    <section class="updates-section" aria-labelledby="articles-heading">
+      <div class="updates-section-heading"><div><p class="home-kicker">Further reading</p><h2 id="articles-heading">Research articles</h2></div><a class="home-text-link" href="https://medium.com" target="_blank" rel="noopener">Visit Medium <span aria-hidden="true">↗</span></a></div>
+      <div class="updates-article-grid" id="medium_grid">
+        <article class="updates-article-placeholder"><p>Articles and research commentary will appear here.</p></article>
+      </div>
+    </section>
+  </main>
+  <div id="public-footer"></div>
+  <div class="newsletter-modal" id="newsletter-modal" hidden>
+    <div class="newsletter-backdrop" data-close-newsletter="true"></div>
+    <div class="newsletter-dialog" role="dialog" aria-modal="true" aria-labelledby="newsletter-modal-title">
+      <button class="newsletter-close" id="newsletter-close" type="button" aria-label="Close newsletter">&times;</button>
+      <div id="newsletter-modal-content"><div class="empty-state">Loading…</div></div>
+    </div>
+  </div>
+  <script src="api.js"></script>
+  <script src="js/public-shell.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="public-nav.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/medium-widget.js"></script>
+</body>
+</html>

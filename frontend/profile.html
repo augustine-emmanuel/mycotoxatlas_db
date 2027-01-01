@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MycoToxAtlas &mdash; My Profile</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/institutional.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script>document.documentElement.className=localStorage.getItem("mta_theme")||"dark"</script>
+  <script src="js/theme-init.js"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -30,7 +31,7 @@
   <nav class="sidebar" id="app-nav"></nav>
   <main class="main" id="main">
     <div class="page-header"><h1 class="page-title">My Profile</h1><p class="page-subtitle">Manage your account information</p></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px">
+    <div class="profile-layout">
       <div class="card">
         <div class="card-title">Account Information</div>
         <div class="form-group"><label>Full Name</label><input type="text" id="p-name"></div>
