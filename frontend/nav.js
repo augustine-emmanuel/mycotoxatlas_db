@@ -506,24 +506,57 @@ function _initMobileDrawer(user) {
   document.body.append(overlay, drawer);
 
   var closeBtn = drawer.querySelector('.sidebar-drawer-close');
+  var previousFocus = null;
+  var previousBodyOverflow = '';
 
   function openDrawer() {
+    previousFocus = document.activeElement;
+    previousBodyOverflow = document.body.style.overflow;
     overlay.classList.add('open');
     drawer.classList.add('open');
+    document.body.style.overflow = 'hidden';
     hamburger.setAttribute('aria-expanded', 'true');
+    hamburger.setAttribute('aria-label', 'Close navigation');
     closeBtn.focus();
   }
   function closeDrawer() {
+    if (!drawer.classList.contains('open')) return;
     overlay.classList.remove('open');
     drawer.classList.remove('open');
+    document.body.style.overflow = previousBodyOverflow;
     hamburger.setAttribute('aria-expanded', 'false');
+    hamburger.setAttribute('aria-label', 'Open navigation');
+    hamburger.focus();
   }
 
-  hamburger.addEventListener('click', openDrawer);
+  hamburger.addEventListener('click', function () {
+    if (drawer.classList.contains('open')) closeDrawer();
+    else openDrawer();
+  });
   closeBtn.addEventListener('click', closeDrawer);
   overlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeDrawer();
+  drawer.addEventListener('click', function (event) {
+    if (event.target.closest('a[href]')) closeDrawer();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (!drawer.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeDrawer();
+      return;
+    }
+    if (event.key === 'Tab') {
+      var focusable = Array.prototype.slice.call(drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(function (item) { return item.getClientRects().length > 0; });
+      if (!focusable.length) { event.preventDefault(); closeBtn.focus(); return; }
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    }
   });
 
   drawer.querySelectorAll('.nav-item--signout').forEach(function (a) {
